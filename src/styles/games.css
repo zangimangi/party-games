@@ -134,6 +134,77 @@
   font-size: 16px;
 }
 
+.word-game-card {
+  min-height: 390px;
+}
+
+.word-countdown {
+  color: var(--orange);
+  font: 800 clamp(120px, 32vw, 190px)/1 'DM Sans', 'Noto Sans JP', sans-serif;
+  animation: countdown-pop 0.45s ease-out both;
+}
+
+.word-prompt-kana {
+  margin: 8px 0 0;
+  color: var(--orange);
+  font-size: clamp(112px, 31vw, 176px);
+  font-weight: 800;
+  line-height: 1.08;
+}
+
+.word-prompt-length {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0 18px;
+  color: #777166;
+  font-size: 16px;
+}
+
+.word-prompt-length strong {
+  color: var(--ink);
+  font: 700 32px var(--mono);
+}
+
+.ito-card {
+  min-height: 390px;
+}
+
+.ito-topic {
+  width: 100%;
+  max-width: 390px;
+  margin: 26px auto 24px;
+  color: var(--ink);
+  font-size: clamp(1.65rem, 7vw, 2.65rem);
+  font-weight: 800;
+  line-height: 1.45;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.ito-topic-long {
+  font-size: clamp(1.4rem, 5.7vw, 2.15rem);
+}
+
+.ito-topic-very-long {
+  font-size: clamp(1.2rem, 4.8vw, 1.8rem);
+}
+
+.ito-menu-button {
+  width: min(100%, 290px);
+  min-height: 44px;
+  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@keyframes countdown-pop {
+  from { opacity: 0.35; transform: scale(0.78); }
+  to { opacity: 1; transform: scale(1); }
+}
+
 @media (max-width: 600px) {
   .game-feature {
     min-height: 300px;
