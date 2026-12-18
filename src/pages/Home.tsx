@@ -19,8 +19,11 @@ export default function Home({ onOpenGame }: Props) {
     <div className="bulbs" aria-hidden="true" />
     <main className="home-page">
       <header className="home-top">
-        <div className="sign">飲み<em>ゲー！</em></div>
-        <div className="home-top-right"><div className="credit">HI-SCORE <b>999900</b><br />CREDIT <b>06</b></div><SoundToggle /></div>
+        <div>
+          <div className="sign">飲み<em>ゲー！</em></div>
+          <div className="suits" aria-hidden="true">♠ <span>♥</span> ♦ <span>♣</span></div>
+        </div>
+        <div className="home-top-right"><div className="credit">PRIVATE TABLE<br /><b>06</b> GAMES</div><SoundToggle /></div>
       </header>
       <div className="home-setting-row">
         <span className="player-display">PLAYER <b>{playerCount}</b></span>
@@ -28,8 +31,8 @@ export default function Home({ onOpenGame }: Props) {
           SETTING 設定
         </a>
       </div>
-      <div className="press-start blink">INSERT COIN</div>
-      <div className="select-label">STAGE SELECT <span className="blink">▼</span></div>
+      <div className="press-start">WELCOME</div>
+      <div className="select-label">SELECT TABLE</div>
       <nav className="game-list" aria-label="ゲーム一覧">
         {games.map((game) => (
           <button key={game.id} type="button" className="game-row" onClick={() => { sound.decide(); onOpenGame(game.id) }}>

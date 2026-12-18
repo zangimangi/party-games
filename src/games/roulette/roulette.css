@@ -20,21 +20,21 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  border: 8px solid var(--gold);
+  border: 6px solid var(--gold);
   background: conic-gradient(from -13.846deg,
-    #1d9e57 0deg 27.692deg,
-    #e83a30 27.692deg 55.385deg,
-    #181820 55.385deg 83.077deg,
-    #e83a30 83.077deg 110.769deg,
-    #181820 110.769deg 138.462deg,
-    #e83a30 138.462deg 166.154deg,
-    #181820 166.154deg 193.846deg,
-    #e83a30 193.846deg 221.538deg,
-    #181820 221.538deg 249.231deg,
-    #e83a30 249.231deg 276.923deg,
-    #181820 276.923deg 304.615deg,
-    #e83a30 304.615deg 332.308deg,
-    #181820 332.308deg 360deg);
+    #14603c 0deg 27.692deg,
+    #a31621 27.692deg 55.385deg,
+    #121014 55.385deg 83.077deg,
+    #a31621 83.077deg 110.769deg,
+    #121014 110.769deg 138.462deg,
+    #a31621 138.462deg 166.154deg,
+    #121014 166.154deg 193.846deg,
+    #a31621 193.846deg 221.538deg,
+    #121014 221.538deg 249.231deg,
+    #a31621 249.231deg 276.923deg,
+    #121014 276.923deg 304.615deg,
+    #a31621 304.615deg 332.308deg,
+    #121014 332.308deg 360deg);
   box-shadow: 0 0 0 4px var(--ink), 8px 8px 0 rgba(0, 0, 0, .45), inset 0 0 0 3px rgba(0, 0, 0, .4);
   position: relative;
   transition: transform 3.5s cubic-bezier(.12, .8, .16, 1);

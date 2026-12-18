@@ -23,7 +23,7 @@ export default function Settings() {
         </div>
       </header>
 
-      <div className="select-label">SETTING <span className="blink">▼</span></div>
+      <div className="select-label">SETTING</div>
       <div className="home-players">
         <PlayerCountSelector value={playerCount} onChange={setPlayerCount} />
       </div>

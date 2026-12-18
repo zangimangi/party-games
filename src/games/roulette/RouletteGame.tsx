@@ -18,7 +18,7 @@ import { sound } from '../../lib/sound'
 import './roulette.css'
 
 type Vote = 'red' | 'black'
-const COLOR_LABEL: Record<RouletteColor, string> = { red: '赤', black: '黒', green: '緑の0' }
+const COLOR_LABEL: Record<RouletteColor, string> = { red: '赤', black: '黒', green: '緑' }
 
 export default function RouletteGame() {
   const [playerCount] = usePlayerCount()
@@ -95,11 +95,11 @@ export default function RouletteGame() {
         <span>ROUND {String(round).padStart(2, '0')}</span>
         <span>{status}</span>
       </div>
-      <p className="instruction">赤か黒か予想。外れた人が飲む。<br />緑の0が出たら全員飲む。</p>
+      <p className="instruction">赤か黒か予想。外れた人が飲む。<br />緑が出たら全員飲む。</p>
       <div className="wheel-scene">
         <div className="wheel-pointer" aria-hidden="true">▼</div>
         <div className="wheel" style={{ transform: `rotate(${rotation}deg)` }} role="img" aria-label="赤・黒・緑のルーレット盤">
-          <div className="wheel-hub" aria-hidden="true">0</div>
+          <div className="wheel-hub" aria-hidden="true">♠</div>
         </div>
       </div>
 
@@ -107,7 +107,7 @@ export default function RouletteGame() {
         <div className={`roulette-result ${result}`}>{COLOR_LABEL[result]}</div>
         <p className="result-text">
           {result === 'green'
-            ? <>緑の0！<strong>全員{drinkers}人</strong>が飲む！<br /><strong>{playerListLabel(memberNames, drinkerPlayers)}</strong></>
+            ? <>緑！<strong>全員{drinkers}人</strong>が飲む！<br /><strong>{playerListLabel(memberNames, drinkerPlayers)}</strong></>
             : drinkers > 0
               ? <>外れた<strong>{playerListLabel(memberNames, drinkerPlayers)}</strong>が飲む！</>
               : <>全員的中！飲む人なし！</>}
