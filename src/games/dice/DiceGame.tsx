@@ -23,7 +23,8 @@ export default function DiceGame() {
   const [rolling, setRolling] = useState(false)
   const [result, setResult] = useState<Result | null>(null)
   const [lastRoll, setLastRoll] = useState<{ player: number; value: number } | null>(null)
-  const { showPopup, schedulePopup, hidePopup } = useDelayedPopup()
+  // Dice BJ waits a longer beat (2.5s) before the drinker popup; other games use 1.5s.
+  const { showPopup, schedulePopup, hidePopup } = useDelayedPopup(2500)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const busyRef = useRef(false)
 
