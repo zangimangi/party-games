@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import DrinkerPopup from '../../components/DrinkerPopup'
 import GameLayout from '../../components/GameLayout'
 import ResetButtonOnGame from '../../components/ResetButtonOnGame'
+import { useDelayedPopup } from '../../hooks/useDelayedPopup'
 import { useMemberNames } from '../../hooks/useMemberNames'
 import { usePlayerCount } from '../../hooks/usePlayerCount'
 import { judgeHighLow, type HighLowVote } from '../../lib/gameLogic'
@@ -19,14 +20,14 @@ export default function HighLowGame() {
   const [votes, setVotes] = useState<HighLowVote[]>([])
   const [next, setNext] = useState<number | null>(null)
   const [round, setRound] = useState(1)
-  const [showPopup, setShowPopup] = useState(false)
+  const { showPopup, schedulePopup, hidePopup } = useDelayedPopup()
 
   const resetAll = useCallback(() => {
     setBase(randomBase())
     setVotes([])
     setNext(null)
     setRound(1)
-    setShowPopup(false)
+    hidePopup()
   }, [])
 
 
@@ -35,7 +36,7 @@ export default function HighLowGame() {
     setBase(next === null ? randomBase() : Math.min(90, Math.max(10, next)))
     setVotes([])
     setNext(null)
-    setShowPopup(false)
+    hidePopup()
     setRound((value) => value + 1)
   }
 
@@ -89,13 +90,13 @@ export default function HighLowGame() {
         names={result.drinkers === 0 ? [] : result.kind === 'same' ? ['全員'] : drinkerPlayers.map((player) => playerLabel(memberNames, player))}
         sub={result.kind === 'same' ? playerListLabel(memberNames, drinkerPlayers) : undefined}
         onNext={nextRound}
-        onClose={() => setShowPopup(false)}
+        onClose={hidePopup}
       />
     )}
     {next !== null
       ? <ResetButtonOnGame onClick={nextRound} />
       : <div className="actions">
-          <button type="button" className="button button-primary" onClick={() => { const value = randomNext(); setNext(value); setShowPopup(true); const judged = judgeHighLow(base, value, votes); if (judged.drinkers === 0) sound.fanfare(); else sound.miss() }} disabled={!readyToReveal}>
+          <button type="button" className="button button-primary" onClick={() => { const value = randomNext(); setNext(value); const judged = judgeHighLow(base, value, votes); schedulePopup(() => { if (judged.drinkers === 0) sound.fanfare(); else sound.miss() }) }} disabled={!readyToReveal}>
             次の数字を公開
           </button>
           {votes.length > 0 && (

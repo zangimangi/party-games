@@ -45,17 +45,37 @@ export function judgeHighLow(base: number, next: number, votes: HighLowVote[]): 
   return { kind: 'decided', correct, drinkers: votes.filter((vote) => vote !== correct).length }
 }
 
-export type MinorityResult =
-  | { kind: 'tie' }
-  | { kind: 'unanimous' }
-  | { kind: 'minority'; side: 'a' | 'b'; count: number; double: boolean }
+export type MajorityVote = 'a' | 'b'
+export type MajorityResult = {
+  kind: 'tie' | 'unanimous' | 'decided'
+  survivors: number[]
+  eliminated: number[]
+  aCount: number
+  bCount: number
+}
 
-export function judgeMinority(aCount: number, bCount: number): MinorityResult {
-  if (aCount === bCount) return { kind: 'tie' }
-  if (aCount === 0 || bCount === 0) return { kind: 'unanimous' }
-  const side = aCount < bCount ? 'a' : 'b'
-  const count = Math.min(aCount, bCount)
-  return { kind: 'minority', side, count, double: count === 1 }
+/**
+ * Majority game round: the larger side survives, the smaller side is
+ * eliminated (and drinks). Ties and unanimous rounds eliminate nobody.
+ * `alive` holds 1-based player numbers, `votes` aligns with it.
+ */
+export function judgeMajority(alive: number[], votes: MajorityVote[]): MajorityResult {
+  const aPlayers = alive.filter((_, i) => votes[i] === 'a')
+  const bPlayers = alive.filter((_, i) => votes[i] === 'b')
+  const base = { aCount: aPlayers.length, bCount: bPlayers.length }
+  if (aPlayers.length === bPlayers.length) {
+    return { ...base, kind: 'tie', survivors: alive, eliminated: [] }
+  }
+  if (aPlayers.length === 0 || bPlayers.length === 0) {
+    return { ...base, kind: 'unanimous', survivors: alive, eliminated: [] }
+  }
+  const aWins = aPlayers.length > bPlayers.length
+  return {
+    ...base,
+    kind: 'decided',
+    survivors: aWins ? aPlayers : bPlayers,
+    eliminated: aWins ? bPlayers : aPlayers,
+  }
 }
 
 export type BetrayalVote = 'cooperate' | 'betray'

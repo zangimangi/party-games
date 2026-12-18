@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import DrinkerPopup from '../../components/DrinkerPopup'
 import GameLayout from '../../components/GameLayout'
 import ResetButtonOnGame from '../../components/ResetButtonOnGame'
+import { useDelayedPopup } from '../../hooks/useDelayedPopup'
 import { useMemberNames } from '../../hooks/useMemberNames'
 import { usePlayerCount } from '../../hooks/usePlayerCount'
 import {
@@ -27,7 +28,7 @@ export default function RouletteGame() {
   const [result, setResult] = useState<RouletteColor | null>(null)
   const [rotation, setRotation] = useState(0)
   const [round, setRound] = useState(1)
-  const [showPopup, setShowPopup] = useState(false)
+  const { showPopup, schedulePopup, hidePopup } = useDelayedPopup()
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const clearTimer = () => {
@@ -47,8 +48,8 @@ export default function RouletteGame() {
     setVotes([])
     setSpinning(false)
     setResult(null)
-    setShowPopup(false)
-  }, [])
+    hidePopup()
+  }, [hidePopup])
 
   const resetAll = useCallback(() => {
     resetRound()
@@ -72,11 +73,12 @@ export default function RouletteGame() {
       setSpinning(false)
       const color = rouletteColorAt(nextRotation)
       setResult(color)
-      setShowPopup(true)
       const drinkers = rouletteDrinkers(color, votes)
-      if (drinkers === 0) sound.fanfare()
-      else if (color === 'green') sound.miss()
-      else sound.reveal()
+      schedulePopup(() => {
+        if (drinkers === 0) sound.fanfare()
+        else if (color === 'green') sound.miss()
+        else sound.reveal()
+      })
     }, ROULETTE_SPIN_MS)
   }
 
@@ -129,7 +131,7 @@ export default function RouletteGame() {
         names={drinkers === 0 ? [] : result === 'green' ? ['全員'] : drinkerPlayers.map((player) => playerLabel(memberNames, player))}
         sub={result === 'green' ? playerListLabel(memberNames, drinkerPlayers) : undefined}
         onNext={nextRound}
-        onClose={() => setShowPopup(false)}
+        onClose={hidePopup}
       />
     )}
     {result

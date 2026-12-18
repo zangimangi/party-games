@@ -39,9 +39,10 @@ export const minorityTopics: MinorityTopic[] = [
   { a: 'お土産を買う', b: '思い出だけ' },
 ]
 
-export function pickMinorityTopic(previous: MinorityTopic | null = null): MinorityTopic {
-  const alternatives = minorityTopics.length > 1
-    ? minorityTopics.filter((topic) => topic !== previous)
-    : minorityTopics
-  return alternatives[Math.floor(Math.random() * alternatives.length)]
+/** Draw a topic that has not been used yet; resets the pool when exhausted. */
+export function drawMinorityTopic(used: MinorityTopic[]): { topic: MinorityTopic; used: MinorityTopic[] } {
+  const pool = minorityTopics.filter((topic) => !used.includes(topic))
+  const candidates = pool.length > 0 ? pool : minorityTopics
+  const topic = candidates[Math.floor(Math.random() * candidates.length)]
+  return { topic, used: pool.length > 0 ? [...used, topic] : [topic] }
 }

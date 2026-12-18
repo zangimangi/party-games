@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import DrinkerPopup from '../../components/DrinkerPopup'
 import GameLayout from '../../components/GameLayout'
 import ResetButtonOnGame from '../../components/ResetButtonOnGame'
+import { useDelayedPopup } from '../../hooks/useDelayedPopup'
 import { useMemberNames } from '../../hooks/useMemberNames'
 import { usePlayerCount } from '../../hooks/usePlayerCount'
 import { judgeBetrayal, type BetrayalVote } from '../../lib/gameLogic'
@@ -14,20 +15,20 @@ export default function BetrayalGame() {
   const [votes, setVotes] = useState<BetrayalVote[]>([])
   const [revealed, setRevealed] = useState(false)
   const [round, setRound] = useState(1)
-  const [showPopup, setShowPopup] = useState(false)
+  const { showPopup, schedulePopup, hidePopup } = useDelayedPopup()
 
   const resetAll = useCallback(() => {
     setVotes([])
     setRevealed(false)
     setRound(1)
-    setShowPopup(false)
+    hidePopup()
   }, [])
 
 
   const nextRound = () => {
     setVotes([])
     setRevealed(false)
-    setShowPopup(false)
+    hidePopup()
     setRound((value) => value + 1)
   }
 
@@ -37,10 +38,11 @@ export default function BetrayalGame() {
   const reveal = () => {
     const judged = judgeBetrayal(votes)
     setRevealed(true)
-    setShowPopup(true)
-    if (judged.kind === 'all-cooperate') sound.fanfare()
-    else if (judged.kind === 'solo-betray') sound.reveal()
-    else sound.miss()
+    schedulePopup(() => {
+      if (judged.kind === 'all-cooperate') sound.fanfare()
+      else if (judged.kind === 'solo-betray') sound.reveal()
+      else sound.miss()
+    })
   }
 
   return <GameLayout title="裏切りゲーム" playerCount={playerCount} onReset={resetAll}>
@@ -87,7 +89,7 @@ export default function BetrayalGame() {
         heading={result.kind === 'all-cooperate' ? '飲む人なし' : '飲むのは'}
         names={result.drinkers.map((player) => playerLabel(memberNames, player))}
         onNext={nextRound}
-        onClose={() => setShowPopup(false)}
+        onClose={hidePopup}
       />
     )}
     {revealed

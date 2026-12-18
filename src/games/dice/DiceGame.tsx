@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import DrinkerPopup from '../../components/DrinkerPopup'
 import GameLayout from '../../components/GameLayout'
 import ResetButtonOnGame from '../../components/ResetButtonOnGame'
+import { useDelayedPopup } from '../../hooks/useDelayedPopup'
 import { useMemberNames } from '../../hooks/useMemberNames'
 import { usePlayerCount } from '../../hooks/usePlayerCount'
 import { diceInitial } from '../../lib/gameLogic'
@@ -22,7 +23,7 @@ export default function DiceGame() {
   const [rolling, setRolling] = useState(false)
   const [result, setResult] = useState<Result | null>(null)
   const [lastRoll, setLastRoll] = useState<{ player: number; value: number } | null>(null)
-  const [showPopup, setShowPopup] = useState(false)
+  const { showPopup, schedulePopup, hidePopup } = useDelayedPopup()
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const busyRef = useRef(false)
 
@@ -41,8 +42,8 @@ export default function DiceGame() {
     setDie(5)
     setResult(null)
     setLastRoll(null)
-    setShowPopup(false)
-  }, [])
+    hidePopup()
+  }, [hidePopup])
 
 
   const nextPlayer = (player: number) => player % playerCount + 1
@@ -64,8 +65,8 @@ export default function DiceGame() {
       setLastRoll({ player: currentPlayer, value })
       const next = remaining - value
       setRemaining(next)
-      if (next < 0) { setResult({ type: 'over', player: currentPlayer }); setShowPopup(true); sound.miss() }
-      else if (next === 0) { setResult({ type: 'exact', player: currentPlayer }); setShowPopup(true); sound.fanfare() }
+      if (next < 0) { setResult({ type: 'over', player: currentPlayer }); schedulePopup(() => sound.miss()) }
+      else if (next === 0) { setResult({ type: 'exact', player: currentPlayer }); schedulePopup(() => sound.fanfare()) }
       else { setCurrentPlayer(nextPlayer(currentPlayer)); sound.reveal() }
     }, 850))
   }
@@ -113,7 +114,7 @@ export default function DiceGame() {
         heading={result.type === 'exact' ? '指名できるのは' : '飲むのは'}
         names={[playerLabel(memberNames, result.player)]}
         onNext={() => reset(playerCount)}
-        onClose={() => setShowPopup(false)}
+        onClose={hidePopup}
       />
     )}
     {result

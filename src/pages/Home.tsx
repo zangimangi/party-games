@@ -8,7 +8,7 @@ const games = [
   { id: 'roulette', title: 'ルーレット', icon: '赤黒', accent: 'red' },
   { id: 'dice', title: 'サイコロブラックジャック', icon: '5', accent: '' },
   { id: 'high-low', title: 'ハイアンドロー', icon: 'HL', accent: 'cyan' },
-  { id: 'minority', title: '多数派ゲーム', icon: 'VS', accent: 'pink' },
+  { id: 'minority', title: 'マジョリティゲーム', icon: 'VS', accent: 'pink' },
   { id: 'hiragana-word', title: 'ひらがなワードゲーム', icon: 'あ', accent: 'green' },
   { id: 'betrayal', title: '裏切りゲーム', icon: '裏', accent: 'red' },
 ]

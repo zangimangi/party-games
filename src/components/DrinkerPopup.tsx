@@ -9,11 +9,12 @@ type Props = {
   /** Optional small line under the names, e.g. the full member list. */
   sub?: string
   onNext: () => void
+  nextLabel?: string
   onClose: () => void
 }
 
 /** Arcade-style modal that emphasises who drinks when a result is decided. */
-export default function DrinkerPopup({ heading, names, sub, onNext, onClose }: Props) {
+export default function DrinkerPopup({ heading, names, sub, onNext, nextLabel = '次のラウンドへ', onClose }: Props) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
@@ -45,7 +46,7 @@ export default function DrinkerPopup({ heading, names, sub, onNext, onClose }: P
           className="button button-primary popup-next"
           onClick={() => { sound.decide(); onNext() }}
         >
-          次のラウンドへ
+          {nextLabel}
         </button>
         <button
           type="button"
