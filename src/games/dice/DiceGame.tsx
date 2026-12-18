@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import DrinkerPopup from '../../components/DrinkerPopup'
 import GameLayout from '../../components/GameLayout'
 import ResetButtonOnGame from '../../components/ResetButtonOnGame'
 import { useMemberNames } from '../../hooks/useMemberNames'
@@ -21,6 +22,7 @@ export default function DiceGame() {
   const [rolling, setRolling] = useState(false)
   const [result, setResult] = useState<Result | null>(null)
   const [lastRoll, setLastRoll] = useState<{ player: number; value: number } | null>(null)
+  const [showPopup, setShowPopup] = useState(false)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const busyRef = useRef(false)
 
@@ -39,6 +41,7 @@ export default function DiceGame() {
     setDie(5)
     setResult(null)
     setLastRoll(null)
+    setShowPopup(false)
   }, [])
 
 
@@ -61,8 +64,8 @@ export default function DiceGame() {
       setLastRoll({ player: currentPlayer, value })
       const next = remaining - value
       setRemaining(next)
-      if (next < 0) { setResult({ type: 'over', player: currentPlayer }); sound.miss() }
-      else if (next === 0) { setResult({ type: 'exact', player: currentPlayer }); sound.fanfare() }
+      if (next < 0) { setResult({ type: 'over', player: currentPlayer }); setShowPopup(true); sound.miss() }
+      else if (next === 0) { setResult({ type: 'exact', player: currentPlayer }); setShowPopup(true); sound.fanfare() }
       else { setCurrentPlayer(nextPlayer(currentPlayer)); sound.reveal() }
     }, 850))
   }
@@ -105,6 +108,14 @@ export default function DiceGame() {
       {!result && <p className="instruction">超えたら飲む。ぴったりなら指名。</p>}
     </section>
 
+    {showPopup && result && (
+      <DrinkerPopup
+        heading={result.type === 'exact' ? '指名できるのは' : '飲むのは'}
+        names={[playerLabel(memberNames, result.player)]}
+        onNext={() => reset(playerCount)}
+        onClose={() => setShowPopup(false)}
+      />
+    )}
     {result
       ? <ResetButtonOnGame onClick={() => reset(playerCount)} />
       : <div className="actions">

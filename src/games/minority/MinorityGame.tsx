@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import DrinkerPopup from '../../components/DrinkerPopup'
 import GameLayout from '../../components/GameLayout'
 import ResetButtonOnGame from '../../components/ResetButtonOnGame'
 import { useMemberNames } from '../../hooks/useMemberNames'
@@ -17,11 +18,13 @@ export default function MinorityGame() {
   const [votes, setVotes] = useState<Vote[]>([])
   const [revealed, setRevealed] = useState(false)
   const [round, setRound] = useState(1)
+  const [showPopup, setShowPopup] = useState(false)
 
   const startRound = useCallback((previous: MinorityTopic | null) => {
     setTopic(pickMinorityTopic(previous))
     setVotes([])
     setRevealed(false)
+    setShowPopup(false)
   }, [])
 
   const resetAll = useCallback(() => {
@@ -75,10 +78,21 @@ export default function MinorityGame() {
       </>}
     </section>
 
+    {showPopup && result && (
+      <DrinkerPopup
+        heading={result.kind === 'unanimous' ? '飲む人なし' : '飲むのは'}
+        names={result.kind === 'unanimous' ? [] : result.kind === 'tie' ? ['全員'] : drinkerPlayers.map((player) => playerLabel(memberNames, player))}
+        sub={result.kind === 'tie'
+          ? playerListLabel(memberNames, drinkerPlayers)
+          : result.kind === 'minority' && result.double ? '倍！' : undefined}
+        onNext={nextRound}
+        onClose={() => setShowPopup(false)}
+      />
+    )}
     {revealed
       ? <ResetButtonOnGame onClick={nextRound} />
       : <div className="actions">
-          <button type="button" className="button button-primary" onClick={() => { setRevealed(true); const judged = judgeMinority(aCount, bCount); if (judged.kind === 'unanimous') sound.fanfare(); else sound.miss() }} disabled={!readyToReveal}>
+          <button type="button" className="button button-primary" onClick={() => { setRevealed(true); setShowPopup(true); const judged = judgeMinority(aCount, bCount); if (judged.kind === 'unanimous') sound.fanfare(); else sound.miss() }} disabled={!readyToReveal}>
             結果を見る
           </button>
           <div className="actions-row">

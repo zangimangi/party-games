@@ -6,11 +6,25 @@ import MinorityGame from './games/minority/MinorityGame'
 import RouletteGame from './games/roulette/RouletteGame'
 import HiraganaWordGame from './games/hiragana-word/HiraganaWordGame'
 import BetrayalGame from './games/betrayal/BetrayalGame'
+import { unlockAudio } from './lib/sound'
 
 function readRoute() { return window.location.hash.replace(/^#\/?/, '') || 'home' }
 export default function App() {
   const [route, setRoute] = useState(readRoute)
   useEffect(() => { const update = () => setRoute(readRoute()); window.addEventListener('hashchange', update); return () => window.removeEventListener('hashchange', update) }, [])
+  // Mobile browsers only unlock audio inside a user gesture: create/resume
+  // the AudioContext synchronously on the first tap (and keep it unlocked).
+  useEffect(() => {
+    const unlock = () => unlockAudio()
+    window.addEventListener('pointerdown', unlock)
+    window.addEventListener('touchend', unlock)
+    window.addEventListener('keydown', unlock)
+    return () => {
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('touchend', unlock)
+      window.removeEventListener('keydown', unlock)
+    }
+  }, [])
   if (route === 'dice') return <DiceGame />
   if (route === 'high-low') return <HighLowGame />
   if (route === 'minority') return <MinorityGame />

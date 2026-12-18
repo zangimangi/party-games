@@ -289,6 +289,42 @@ h1, h2, p { margin: 0; }
 }
 .result-banner.is-over { color: var(--red); text-shadow: 3px 3px 0 #5a0d08, 6px 6px 0 var(--ink); }
 .player-list { margin-top: 14px; font-size: 15px; line-height: 1.8; color: #dff3e6; text-shadow: 2px 2px 0 rgba(0, 0, 0, .55); }
+/* Drinker popup (result emphasis) */
+.popup-overlay {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: rgba(3, 3, 10, .78);
+}
+.popup-panel {
+  width: min(100%, 420px); max-height: calc(100dvh - 48px); overflow-y: auto;
+  padding: 30px 22px 22px; text-align: center;
+  border: 4px solid var(--ink); border-radius: 20px;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .16) 0 2px, transparent 2px 4px),
+    radial-gradient(90% 90% at 50% 40%, #0d4030 0%, var(--felt-2) 78%, #04170f 100%);
+  box-shadow: inset 0 0 0 3px var(--felt-line), inset 0 0 52px rgba(0, 0, 0, .62), 8px 8px 0 var(--ink);
+  animation: popup-pop .28s steps(4) both;
+}
+@keyframes popup-pop {
+  from { transform: scale(.72); opacity: .4; }
+  to { transform: scale(1); opacity: 1; }
+}
+.popup-heading {
+  font-family: var(--pixel); font-size: clamp(19px, 6vw, 27px); line-height: 1.5;
+  color: var(--gold); text-shadow: 3px 3px 0 var(--red), 6px 6px 0 var(--ink);
+  animation: popup-blink 1s steps(1) infinite;
+}
+@keyframes popup-blink { 50% { opacity: .45; } }
+.popup-names { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+.popup-name {
+  font-size: clamp(30px, 9vw, 44px); line-height: 1.3; color: #fff;
+  text-shadow: 4px 4px 0 var(--ink); overflow-wrap: anywhere;
+}
+.popup-sub { margin-top: 16px; font-size: 16px; line-height: 1.7; color: #dff3e6; overflow-wrap: anywhere; }
+.popup-next { margin-top: 26px; }
+.popup-close { margin-top: 12px; width: 100%; }
+
 .actions { width: 100%; margin-top: 18px; display: flex; flex-direction: column; gap: 12px; }
 .actions-row { display: flex; gap: 12px; width: 100%; }
 .actions-row > * { flex: 1; }
@@ -319,5 +355,5 @@ h1, h2, p { margin: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .blink, .bulbs { animation: none; }
+  .blink, .bulbs, .popup-heading, .popup-panel { animation: none; }
 }

@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import DrinkerPopup from '../../components/DrinkerPopup'
 import GameLayout from '../../components/GameLayout'
 import ResetButtonOnGame from '../../components/ResetButtonOnGame'
 import { useMemberNames } from '../../hooks/useMemberNames'
@@ -13,17 +14,20 @@ export default function BetrayalGame() {
   const [votes, setVotes] = useState<BetrayalVote[]>([])
   const [revealed, setRevealed] = useState(false)
   const [round, setRound] = useState(1)
+  const [showPopup, setShowPopup] = useState(false)
 
   const resetAll = useCallback(() => {
     setVotes([])
     setRevealed(false)
     setRound(1)
+    setShowPopup(false)
   }, [])
 
 
   const nextRound = () => {
     setVotes([])
     setRevealed(false)
+    setShowPopup(false)
     setRound((value) => value + 1)
   }
 
@@ -33,6 +37,7 @@ export default function BetrayalGame() {
   const reveal = () => {
     const judged = judgeBetrayal(votes)
     setRevealed(true)
+    setShowPopup(true)
     if (judged.kind === 'all-cooperate') sound.fanfare()
     else if (judged.kind === 'solo-betray') sound.reveal()
     else sound.miss()
@@ -77,6 +82,14 @@ export default function BetrayalGame() {
       </>}
     </section>
 
+    {showPopup && result && (
+      <DrinkerPopup
+        heading={result.kind === 'all-cooperate' ? '飲む人なし' : '飲むのは'}
+        names={result.drinkers.map((player) => playerLabel(memberNames, player))}
+        onNext={nextRound}
+        onClose={() => setShowPopup(false)}
+      />
+    )}
     {revealed
       ? <ResetButtonOnGame onClick={nextRound} />
       : <div className="actions">
