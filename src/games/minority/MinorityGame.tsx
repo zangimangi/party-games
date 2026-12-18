@@ -2,58 +2,89 @@ import { useCallback, useState } from 'react'
 import GameLayout from '../../components/GameLayout'
 import ResetButtonOnGame from '../../components/ResetButtonOnGame'
 import { usePlayerCount } from '../../hooks/usePlayerCount'
+import { judgeMinority } from '../../lib/gameLogic'
+import { pickMinorityTopic, type MinorityTopic } from './topics'
+import { sound } from '../../lib/sound'
 
-type Vote = 'yes' | 'no'
+type Vote = 'a' | 'b'
 
 export default function MinorityGame() {
   const [playerCount, setPlayerCount] = usePlayerCount()
+  const [topic, setTopic] = useState<MinorityTopic>(() => pickMinorityTopic())
   const [votes, setVotes] = useState<Vote[]>([])
   const [revealed, setRevealed] = useState(false)
+  const [round, setRound] = useState(1)
 
-  const reset = useCallback(() => {
+  const startRound = useCallback((previous: MinorityTopic | null) => {
+    setTopic(pickMinorityTopic(previous))
     setVotes([])
     setRevealed(false)
   }, [])
+
+  const resetAll = useCallback(() => {
+    startRound(null)
+    setRound(1)
+  }, [startRound])
+
   const changePlayers = (count: number) => {
     setPlayerCount(count)
-    reset()
+    resetAll()
   }
 
-  const submitVote = (vote: Vote) => setVotes((current) => [...current, vote])
-  const yesCount = votes.filter((vote) => vote === 'yes').length
-  const noCount = votes.length - yesCount
-  const hasMinority = yesCount !== noCount
-  const minority: Vote | null = yesCount < noCount ? 'yes' : noCount < yesCount ? 'no' : null
+  const nextRound = () => {
+    startRound(topic)
+    setRound((value) => value + 1)
+  }
 
-  return <GameLayout title="多数派ゲーム" playerCount={playerCount} onPlayerCountChange={changePlayers} onReset={reset}>
-    <section className="game-feature minority-card" aria-live="polite">
-      {!revealed && votes.length < playerCount && <>
-        <span className="eyebrow">MAJORITY OR MINORITY?</span>
-        <p className="game-instruction">出題者はお題を決める。<br />答えを他の人に見られないように選ぼう。<br/>最終的に少数派の人が飲む！</p>
-        <div className="answer-turn">{votes.length + 1}人目の回答</div>
+  const aCount = votes.filter((vote) => vote === 'a').length
+  const bCount = votes.length - aCount
+  const result = revealed ? judgeMinority(aCount, bCount) : null
+  const readyToReveal = votes.length === playerCount && !revealed
+
+  return <GameLayout title="多数派ゲーム" playerCount={playerCount} onPlayerCountChange={changePlayers} onReset={resetAll}>
+    <section className="stage" aria-live="polite">
+      <div className="stage-status">
+        <span>ROUND {String(round).padStart(2, '0')}</span>
+        <span>{revealed ? 'RESULT' : readyToReveal ? 'READY' : 'VOTE'}</span>
+      </div>
+      <p className="instruction">少数派が飲む。同数なら全員飲む。<br />少数派が1人だけなら倍。</p>
+      <div className="big-topic">{topic.a} <span style={{ color: 'var(--gold)' }}>VS</span> {topic.b}</div>
+
+      {result ? <>
+        <div className="tally">
+          <div>{topic.a}<strong>{aCount}人</strong></div>
+          <div>{topic.b}<strong>{bCount}人</strong></div>
+        </div>
+        <p className="result-text">
+          {result.kind === 'tie'
+            ? <>同数！<strong>全員{playerCount}人</strong>が飲む！</>
+            : result.kind === 'unanimous'
+              ? <>全員同じ！少数派なし、飲む人なし！</>
+              : <>少数派の<strong>「{result.side === 'a' ? topic.a : topic.b}」{result.count}人</strong>が飲む{result.double ? '（倍！）' : '！'}</>}
+        </p>
+      </> : readyToReveal ? (
+        <p className="turn-label">全員の回答がそろった</p>
+      ) : <>
+        <p className="turn-label"><b>{votes.length + 1}人目</b>の回答</p>
         <div className="vote-buttons">
-          <button className="vote-button vote-yes" aria-label="はい" onClick={() => submitVote('yes')}>○</button>
-          <button className="vote-button vote-no" aria-label="いいえ" onClick={() => submitVote('no')}>×</button>
+          <button type="button" className="vote-button vote-cyan" onClick={() => { sound.vote(); setVotes((v) => [...v, 'a']) }}>{topic.a}</button>
+          <button type="button" className="vote-button vote-pink" onClick={() => { sound.vote(); setVotes((v) => [...v, 'b']) }}>{topic.b}</button>
         </div>
       </>}
-
-      {!revealed && votes.length === playerCount && <>
-        <span className="eyebrow">ALL ANSWERS IN</span>
-        <p className="game-instruction">全員の回答が終わりました。</p>
-        <button className="button button-primary feature-button" onClick={() => setRevealed(true)}>結果を見る</button>
-      </>}
-
-      {revealed && <div className="minority-result">
-        <span className="eyebrow">THE RESULT</span>
-        <h2>投票結果</h2>
-        <div className="vote-counts">
-          <div><span>○ はい</span><strong>{yesCount}</strong><small>人</small></div>
-          <div><span>× いいえ</span><strong>{noCount}</strong><small>人</small></div>
-        </div>
-        {hasMinority ? <p className="minority-drink">少数派の <strong>{minority === 'yes' ? '○ はい' : '× いいえ'}</strong> を選んだ人が飲む！</p>
-          : <p className="minority-drink">同数のため、少数派はいません。</p>}
-        <ResetButtonOnGame onClick={reset} />
-      </div>}
     </section>
+
+    {revealed
+      ? <ResetButtonOnGame onClick={nextRound} />
+      : <div className="actions">
+          <button type="button" className="button button-primary" onClick={() => { setRevealed(true); const judged = judgeMinority(aCount, bCount); if (judged.kind === 'unanimous') sound.fanfare(); else sound.miss() }} disabled={!readyToReveal}>
+            結果を見る
+          </button>
+          <div className="actions-row">
+            {votes.length > 0 && (
+              <button type="button" className="button button-quiet" onClick={() => { sound.cursor(); setVotes((v) => v.slice(0, -1)) }}>1つ戻る</button>
+            )}
+            <button type="button" className="button button-quiet" onClick={() => { sound.cursor(); startRound(topic) }}>お題を引き直す</button>
+          </div>
+        </div>}
   </GameLayout>
 }

@@ -1,86 +1,136 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import GameLayout from '../../components/GameLayout'
-import { usePlayerCount } from '../../hooks/usePlayerCount'
 import ResetButtonOnGame from '../../components/ResetButtonOnGame'
+import { usePlayerCount } from '../../hooks/usePlayerCount'
+import { DICE_PASS_THRESHOLD, diceInitial } from '../../lib/gameLogic'
+import { sound } from '../../lib/sound'
 
-type Result = { type: 'winner'; player: number } | { type: 'target'; player: number }
-const faces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅']
+type Result = { type: 'over' | 'exact'; player: number }
+const PIPS: Record<number, number[]> = {
+  1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8],
+}
 
 export default function DiceGame() {
   const [playerCount, setPlayerCount] = usePlayerCount()
-  const [remaining, setRemaining] = useState(playerCount * 5)
+  const [remaining, setRemaining] = useState(() => diceInitial(playerCount))
   const [currentPlayer, setCurrentPlayer] = useState(1)
-  const [die, setDie] = useState<number | null>(null)
+  const [die, setDie] = useState(5)
   const [rolling, setRolling] = useState(false)
   const [result, setResult] = useState<Result | null>(null)
   const [lastRoll, setLastRoll] = useState<{ player: number; value: number } | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const rollingRef = useRef(false)
+  const [passedPlayers, setPassedPlayers] = useState<number[]>([])
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  const busyRef = useRef(false)
 
-  const reset = useCallback(() => {
-    if (timer.current) clearTimeout(timer.current)
-    rollingRef.current = false
-    setRolling(false); setRemaining(playerCount * 5); setCurrentPlayer(1); setDie(null)
-    setResult(null); setLastRoll(null)
-  }, [playerCount])
+  const clearTimers = () => {
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+  }
+  useEffect(() => clearTimers, [])
 
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+  const reset = useCallback((count: number) => {
+    clearTimers()
+    busyRef.current = false
+    setRolling(false)
+    setRemaining(diceInitial(count))
+    setCurrentPlayer(1)
+    setDie(5)
+    setResult(null)
+    setLastRoll(null)
+    setPassedPlayers([])
+  }, [])
 
   const changePlayers = (count: number) => {
-    if (timer.current) clearTimeout(timer.current)
-    rollingRef.current = false
-    setPlayerCount(count); setRemaining(count * 5); setCurrentPlayer(1); setDie(null); setRolling(false); setResult(null); setLastRoll(null)
+    setPlayerCount(count)
+    reset(count)
   }
 
+  const nextPlayer = (player: number) => player % playerCount + 1
+
   const roll = () => {
-    if (rollingRef.current || result) return
-    rollingRef.current = true
+    if (busyRef.current || result) return
+    busyRef.current = true
     setRolling(true)
+    sound.tick()
     const value = Math.floor(Math.random() * 6) + 1
-    timer.current = setTimeout(() => {
+    // Cycle faces in steps while rolling, then settle on the result.
+    for (let i = 0; i < 7; i++) {
+      timers.current.push(setTimeout(() => { setDie(Math.floor(Math.random() * 6) + 1); sound.tick() }, i * 110))
+    }
+    timers.current.push(setTimeout(() => {
       setDie(value)
       setRolling(false)
-      rollingRef.current = false
+      busyRef.current = false
       setLastRoll({ player: currentPlayer, value })
       const next = remaining - value
       setRemaining(next)
-      if (next < 0) setResult({ type: 'winner', player: currentPlayer })
-      else if (next === 0) setResult({ type: 'target', player: currentPlayer })
-      else setCurrentPlayer((player) => player % playerCount + 1)
-    }, 850)
+      if (next < 0) { setResult({ type: 'over', player: currentPlayer }); sound.miss() }
+      else if (next === 0) { setResult({ type: 'exact', player: currentPlayer }); sound.fanfare() }
+      else { setCurrentPlayer(nextPlayer(currentPlayer)); sound.reveal() }
+    }, 850))
   }
 
-  const initialValue = playerCount * 5
+  const pass = () => {
+    if (busyRef.current || result || remaining > DICE_PASS_THRESHOLD) return
+    if (passedPlayers.includes(currentPlayer)) return
+    sound.cursor()
+    setPassedPlayers((players) => [...players, currentPlayer])
+    setLastRoll(null)
+    setCurrentPlayer(nextPlayer(currentPlayer))
+  }
 
-  return <GameLayout title="サイコロブラックジャック" playerCount={playerCount} onPlayerCountChange={changePlayers} onReset={reset}>
-    <section className="dice-card" aria-live="polite">
-      <div className={`remaining-panel ${remaining < 0 ? 'is-negative' : remaining === 0 ? 'is-zero' : ''}`}>
-        <span className="eyebrow">のこり設定値</span>
-        <div className="remaining-number">{remaining}<small> / {initialValue}</small></div>
-        <div className="meter"><span style={{ width: `${Math.max(0, Math.min(100, remaining / initialValue * 100))}%` }} /></div>
+  const initialValue = diceInitial(playerCount)
+  const canPass = !result && remaining <= DICE_PASS_THRESHOLD && remaining > 0
+  const passUsed = passedPlayers.includes(currentPlayer)
+
+  return <GameLayout title="サイコロブラックジャック" playerCount={playerCount} onPlayerCountChange={changePlayers} onReset={() => reset(playerCount)}>
+    <section className="stage" aria-live="polite">
+      <div className="stage-status">
+        <span>DICE BJ</span>
+        <span>{result ? 'RESULT' : rolling ? 'ROLLING' : 'YOUR TURN'}</span>
+      </div>
+      <div className="remaining-label">のこり</div>
+      <div className={`remaining-number ${remaining < 0 ? 'is-negative' : remaining === 0 ? 'is-zero' : ''}`}>
+        {remaining}<small> / {initialValue}</small>
+      </div>
+      <div className="meter" aria-hidden="true">
+        <span style={{ width: `${Math.max(0, Math.min(100, remaining / initialValue * 100))}%` }} />
       </div>
 
-      {!result && <div className="turn-label"><span><b>{currentPlayer}人目</b>の番</span></div>}
-      <div className={`die ${rolling ? 'is-rolling' : ''}`} aria-label={die ? `${die}の目` : 'サイコロ'}>{die ? faces[die - 1] : '⚄'}</div>
-      {lastRoll && !rolling && <p className="last-roll"><strong>{lastRoll.value}</strong> を出しました</p>}
+      <div className="die" role="img" aria-label={`サイコロ ${die}の目`}>
+        {Array.from({ length: 9 }, (_, i) => (
+          <span key={i} className={`pip${PIPS[die].includes(i) ? (die === 1 ? ' red' : '') : ' off'}`} />
+        ))}
+      </div>
+      <p className="last-roll">
+        {lastRoll && !rolling ? <><strong>{lastRoll.player}人目</strong>が {lastRoll.value} を出した</> : ' '}
+      </p>
 
-      {!result && <button className="button button-primary roll-button" onClick={roll} disabled={rolling}>
-        {rolling ? '' : 'サイコロを振る'} <span aria-hidden="true"></span>
-      </button>}
-
-      {result?.type === 'target' && <div className="result-panel result-target">
-        <span className="result-stamp">JUST RIGHT!</span>
-        <h2>CHOOSE</h2>
-        <ResetButtonOnGame onClick={reset} />
-        <p className="rule-note">あなたの勝ち。誰か選んでください。</p>
-      </div>}
-      {result?.type === 'winner' && <div className="result-panel result-loss">
-        <span className="result-stamp">YOU ARE OUT!</span>
-        <h2><strong>YOU</strong></h2>
-        <ResetButtonOnGame onClick={reset} />
-        <p className="rule-note">あなたの負け。あなた一気にいっちゃって。</p>
-      </div>}
-      {!result && <p className="rule-note">設定値を超えたらアウト。ぴったりなら指名！</p>}
+      {result ? (
+        <p className="result-text">
+          {result.type === 'exact'
+            ? <><strong>{result.player}人目</strong>ぴったり！飲む人を指名できる！</>
+            : <><strong>{result.player}人目</strong>が超えた！{result.player}人目が飲む！</>}
+        </p>
+      ) : (
+        <p className="turn-label"><b>{currentPlayer}人目</b>の番</p>
+      )}
+      {!result && <p className="instruction">超えたら飲む。ぴったりなら指名。<br />残り{DICE_PASS_THRESHOLD}以下は1回だけパスできる。</p>}
     </section>
+
+    {result
+      ? <ResetButtonOnGame onClick={() => reset(playerCount)} />
+      : <div className="actions">
+          <div className="actions-row">
+            <button type="button" className="button button-primary" onClick={roll} disabled={rolling}>
+              {rolling ? '回転中…' : 'サイコロを振る'}
+            </button>
+            {canPass && (
+              <button type="button" className="button button-cyan" onClick={pass} disabled={rolling || passUsed}>
+                {passUsed ? 'パス済み' : 'パス'}
+              </button>
+            )}
+          </div>
+        </div>}
   </GameLayout>
 }

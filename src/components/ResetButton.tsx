@@ -1,4 +1,6 @@
+import { sound } from '../lib/sound'
+
 type Props = { onClick: () => void }
-export default function ResetButtonOnGame({ onClick }: Props) {
-  return <button className="button button-quiet reset-button" type="button" onClick={onClick}>↻ <span>もう一度</span></button>
+export default function ResetButton({ onClick }: Props) {
+  return <button className="button button-quiet" type="button" onClick={() => { sound.cursor(); onClick() }}>リセット</button>
 }

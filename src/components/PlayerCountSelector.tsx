@@ -1,10 +1,34 @@
+import { sound } from '../lib/sound'
+
 type Props = { value: number; onChange: (value: number) => void }
 
+const MIN = 2
+const MAX = 20
+
+/** Shared player-count stepper (2–20). The value is stored by usePlayerCount. */
 export default function PlayerCountSelector({ value, onChange }: Props) {
-  return <label className="player-count-control">
-    <span>参加人数</span>
-    <select aria-label="参加人数" value={value} onChange={(event) => onChange(Number(event.target.value))}>
-      {Array.from({ length: 19 }, (_, i) => i + 2).map((count) => <option key={count} value={count}>{count}人</option>)}
-    </select>
-  </label>
+  const set = (count: number) => {
+    const next = Math.min(MAX, Math.max(MIN, count))
+    if (next !== value) { sound.cursor(); onChange(next) }
+  }
+  return <div className="player-count-control">
+    <span className="player-count-label">参加人数</span>
+    <div className="stepper" role="group" aria-label="参加人数">
+      <button
+        type="button"
+        className="stepper-button"
+        aria-label="参加人数を減らす"
+        disabled={value <= MIN}
+        onClick={() => set(value - 1)}
+      >−</button>
+      <span className="stepper-value" aria-live="polite">{value}<small>人</small></span>
+      <button
+        type="button"
+        className="stepper-button"
+        aria-label="参加人数を増やす"
+        disabled={value >= MAX}
+        onClick={() => set(value + 1)}
+      >＋</button>
+    </div>
+  </div>
 }

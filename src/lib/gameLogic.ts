@@ -1,0 +1,92 @@
+// Pure game rules, kept separate from the screens so they can be checked directly.
+
+export type RouletteColor = 'red' | 'black' | 'green'
+
+/** 13 sectors: green 0 once, then red/black alternating. Sector 0 is centred on the pointer at rotation 0. */
+export const ROULETTE_SECTORS: RouletteColor[] = [
+  'green', 'red', 'black', 'red', 'black', 'red', 'black',
+  'red', 'black', 'red', 'black', 'red', 'black',
+]
+export const ROULETTE_SECTOR_DEG = 360 / ROULETTE_SECTORS.length
+export const ROULETTE_SPIN_MS = 3500
+
+/** Extra clockwise rotation needed to bring `slot`'s centre back under the pointer. */
+export function rouletteDelta(currentRotation: number, slot: number): number {
+  const targetPhase = ((-slot * ROULETTE_SECTOR_DEG) % 360 + 360) % 360
+  const currentPhase = ((currentRotation % 360) + 360) % 360
+  return (targetPhase - currentPhase + 360) % 360
+}
+
+/** Which sector sits under the pointer for a given wheel rotation. */
+export function rouletteColorAt(rotation: number): RouletteColor {
+  const pointerAngle = ((-rotation % 360) + 360) % 360
+  const slot = Math.round(pointerAngle / ROULETTE_SECTOR_DEG) % ROULETTE_SECTORS.length
+  return ROULETTE_SECTORS[slot]
+}
+
+export function rouletteDrinkers(color: RouletteColor, votes: ('red' | 'black')[]): number {
+  if (color === 'green') return votes.length
+  return votes.filter((vote) => vote !== color).length
+}
+
+export function diceInitial(playerCount: number): number {
+  return Math.min(playerCount * 5, 35)
+}
+
+export const DICE_PASS_THRESHOLD = 6
+
+export type HighLowVote = 'high' | 'low'
+export type HighLowResult =
+  | { kind: 'same'; drinkers: number }
+  | { kind: 'decided'; correct: HighLowVote; drinkers: number }
+
+export function judgeHighLow(base: number, next: number, votes: HighLowVote[]): HighLowResult {
+  if (next === base) return { kind: 'same', drinkers: votes.length }
+  const correct: HighLowVote = next > base ? 'high' : 'low'
+  return { kind: 'decided', correct, drinkers: votes.filter((vote) => vote !== correct).length }
+}
+
+export type MinorityResult =
+  | { kind: 'tie' }
+  | { kind: 'unanimous' }
+  | { kind: 'minority'; side: 'a' | 'b'; count: number; double: boolean }
+
+export function judgeMinority(aCount: number, bCount: number): MinorityResult {
+  if (aCount === bCount) return { kind: 'tie' }
+  if (aCount === 0 || bCount === 0) return { kind: 'unanimous' }
+  const side = aCount < bCount ? 'a' : 'b'
+  const count = Math.min(aCount, bCount)
+  return { kind: 'minority', side, count, double: count === 1 }
+}
+
+/** Unique numbers in 1..100, shuffled. */
+export function dealItoNumbers(playerCount: number, random: () => number = Math.random): number[] {
+  const pool = Array.from({ length: 100 }, (_, i) => i + 1)
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  return pool.slice(0, playerCount)
+}
+
+// Easy-to-answer kana only: no ゔ・ぢ・づ・ん・を.
+export const HIRAGANA = [
+  'あ', 'い', 'う', 'え', 'お',
+  'か', 'き', 'く', 'け', 'こ', 'が', 'ぎ', 'ぐ', 'げ', 'ご',
+  'さ', 'し', 'す', 'せ', 'そ', 'ざ', 'じ', 'ず', 'ぜ', 'ぞ',
+  'た', 'ち', 'つ', 'て', 'と', 'だ', 'で', 'ど',
+  'な', 'に', 'ぬ', 'ね', 'の',
+  'は', 'ひ', 'ふ', 'へ', 'ほ', 'ば', 'び', 'ぶ', 'べ', 'ぼ', 'ぱ', 'ぴ', 'ぷ', 'ぺ', 'ぽ',
+  'ま', 'み', 'む', 'め', 'も',
+  'や', 'ゆ', 'よ',
+  'ら', 'り', 'る', 'れ', 'ろ',
+  'わ',
+]
+const LENGTH_WEIGHTS = [3, 3, 4, 4, 4, 5, 5, 6]
+
+export function pickHiraganaPrompt(random: () => number = Math.random): { hiragana: string; length: number } {
+  return {
+    hiragana: HIRAGANA[Math.floor(random() * HIRAGANA.length)],
+    length: LENGTH_WEIGHTS[Math.floor(random() * LENGTH_WEIGHTS.length)],
+  }
+}

@@ -2,33 +2,90 @@ import { useCallback, useState } from 'react'
 import GameLayout from '../../components/GameLayout'
 import ResetButtonOnGame from '../../components/ResetButtonOnGame'
 import { usePlayerCount } from '../../hooks/usePlayerCount'
+import { judgeHighLow, type HighLowVote } from '../../lib/gameLogic'
+import { sound } from '../../lib/sound'
 
-function randomNumber() {
-  return Math.floor(Math.random() * 100) + 1
-}
+// Keep the base away from the edges so both HIGH and LOW stay possible.
+const randomBase = () => Math.floor(Math.random() * 81) + 10
+const randomNext = () => Math.floor(Math.random() * 100) + 1
 
 export default function HighLowGame() {
   const [playerCount, setPlayerCount] = usePlayerCount()
-  const [number, setNumber] = useState<number | null>(null)
+  const [base, setBase] = useState(randomBase)
+  const [votes, setVotes] = useState<HighLowVote[]>([])
+  const [next, setNext] = useState<number | null>(null)
+  const [round, setRound] = useState(1)
 
-  const reset = useCallback(() => setNumber(null), [])
+  const resetAll = useCallback(() => {
+    setBase(randomBase())
+    setVotes([])
+    setNext(null)
+    setRound(1)
+  }, [])
+
   const changePlayers = (count: number) => {
     setPlayerCount(count)
-    reset()
+    resetAll()
   }
 
-  return <GameLayout title="ハイアンドロー" playerCount={playerCount} onPlayerCountChange={changePlayers} onReset={reset}>
-    <section className="game-feature high-low-card" aria-live="polite">
-      {number === null ? <>
-        <span className="eyebrow">HIGH OR LOW?</span>
-        <p className="game-instruction">出題者は画面の数字を見て、1から100の数字を1つ選択する。<br />画面の数字が出題者が提示した数字より高いか低いか予想しよう。<br/>不正解の人は飲む！全員正解なら出題者が飲む！</p>
-        <button className="button button-primary feature-button" onClick={() => setNumber(randomNumber())}>ゲーム開始</button>
-      </> : <>
-        <span className="eyebrow">NUMBER</span>
-        <div className="high-low-number">{number}</div>
-        <p className="game-instruction">出題者は回答者に画面を見せず、1から100の数字を選ぶ。<br /><strong>HIGH＆LOW</strong></p>
-        <ResetButtonOnGame onClick={() => setNumber(randomNumber())} />
+  const nextRound = () => {
+    // The revealed number becomes the next base (clamped away from the edges).
+    setBase(next === null ? randomBase() : Math.min(90, Math.max(10, next)))
+    setVotes([])
+    setNext(null)
+    setRound((value) => value + 1)
+  }
+
+  const readyToReveal = votes.length === playerCount && next === null
+  const result = next === null ? null : judgeHighLow(base, next, votes)
+  const highCount = votes.filter((vote) => vote === 'high').length
+
+  return <GameLayout title="ハイアンドロー" playerCount={playerCount} onPlayerCountChange={changePlayers} onReset={resetAll}>
+    <section className="stage" aria-live="polite">
+      <div className="stage-status">
+        <span>ROUND {String(round).padStart(2, '0')}</span>
+        <span>{next !== null ? 'RESULT' : readyToReveal ? 'READY' : 'HIGH OR LOW?'}</span>
+      </div>
+      <p className="instruction">次の数字はこの数字より高い？低い？<br />同じ数字なら全員飲む。</p>
+      <div className="big-number">{next ?? base}</div>
+      {next !== null && <p className="instruction">基準は {base} だった</p>}
+
+      {result ? <>
+        <div className="tally">
+          <div>HIGH<strong>{highCount}人</strong></div>
+          <div>LOW<strong>{votes.length - highCount}人</strong></div>
+        </div>
+        <p className="result-text">
+          {result.kind === 'same'
+            ? <>同じ数字！<strong>全員{result.drinkers}人</strong>が飲む！</>
+            : result.drinkers > 0
+              ? <>{result.correct === 'high' ? 'HIGH' : 'LOW'} の勝ち。外れた<strong>{result.drinkers}人</strong>が飲む！</>
+              : <>全員的中！飲む人なし！</>}
+        </p>
+      </> : readyToReveal ? (
+        <p className="turn-label">全員の予想がそろった</p>
+      ) : <>
+        <p className="turn-label"><b>{votes.length + 1}人目</b>の予想</p>
+        <div className="vote-buttons">
+          <button type="button" className="vote-button vote-cyan" onClick={() => { sound.vote(); setVotes((v) => [...v, 'high']) }}>
+            <span className="vote-sub">HIGH</span>▲ 高い
+          </button>
+          <button type="button" className="vote-button vote-pink" onClick={() => { sound.vote(); setVotes((v) => [...v, 'low']) }}>
+            <span className="vote-sub">LOW</span>▼ 低い
+          </button>
+        </div>
       </>}
     </section>
+
+    {next !== null
+      ? <ResetButtonOnGame onClick={nextRound} />
+      : <div className="actions">
+          <button type="button" className="button button-primary" onClick={() => { const value = randomNext(); setNext(value); const judged = judgeHighLow(base, value, votes); if (judged.drinkers === 0) sound.fanfare(); else sound.miss() }} disabled={!readyToReveal}>
+            次の数字を公開
+          </button>
+          {votes.length > 0 && (
+            <button type="button" className="button button-quiet" onClick={() => { sound.cursor(); setVotes((v) => v.slice(0, -1)) }}>1つ戻る</button>
+          )}
+        </div>}
   </GameLayout>
 }
