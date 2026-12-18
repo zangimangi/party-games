@@ -74,7 +74,10 @@ export default function MinorityGame() {
         <span>{finished ? 'WINNER' : revealed ? 'RESULT' : readyToReveal ? 'READY' : 'VOTE'}</span>
       </div>
       <p className="instruction">多数側が残留、少数側は脱落して飲む。<br />最後の2人が優勝。</p>
-      <div className="big-topic">{topic.a} <span style={{ color: 'var(--gold)' }}>VS</span> {topic.b}</div>
+      <div className="big-topic">
+        <span className="topic-question">好きな方は？</span>
+        {topic.a}<span className="topic-vs">vs</span>{topic.b}
+      </div>
       <p className="player-list">
         残り{aliveNow.length}人: {playerListLabel(memberNames, aliveNow)}
         {eliminatedSoFar.length > 0 && <><br />脱落: {playerListLabel(memberNames, eliminatedSoFar)}</>}
@@ -89,13 +92,13 @@ export default function MinorityGame() {
         <p className="result-text">
           {finished
             ? <>優勝は<strong>{playerListLabel(memberNames, result.survivors)}</strong>！
-                {result.eliminated.length > 0 && <><br />脱落した<strong>{playerListLabel(memberNames, result.eliminated)}</strong>が飲む！</>}
+                {result.eliminated.length > 0 && <><br />飲む人は<strong>{playerListLabel(memberNames, result.eliminated)}</strong>（少数側・脱落）</>}
                 <br /><small>ジャンケンで勝敗を決めてもOK</small></>
             : result.kind === 'tie'
-              ? <>同数！脱落なし、飲む人なし！</>
+              ? <>同数！飲む人なし（脱落なし）</>
               : result.kind === 'unanimous'
-                ? <>全員同じ！脱落なし、飲む人なし！</>
-                : <>少数側の<strong>{playerListLabel(memberNames, result.eliminated)}</strong>が脱落して飲む！</>}
+                ? <>全員同じ！飲む人なし（脱落なし）</>
+                : <>飲む人は<strong>{playerListLabel(memberNames, result.eliminated)}</strong>（少数側・脱落）</>}
         </p>
       </> : readyToReveal ? (
         <p className="turn-label">全員の回答がそろった</p>
@@ -115,7 +118,7 @@ export default function MinorityGame() {
           ? result.survivors.map((player) => playerLabel(memberNames, player))
           : result.eliminated.map((player) => playerLabel(memberNames, player))}
         sub={finished
-          ? [result.eliminated.length > 0 ? `飲むのは ${playerListLabel(memberNames, result.eliminated)}` : null,
+          ? [result.eliminated.length > 0 ? `飲む人: ${playerListLabel(memberNames, result.eliminated)}` : null,
              'ジャンケンで勝敗を決めてもOK'].filter(Boolean).join('\n')
           : result.eliminated.length === 0 ? '脱落なし' : undefined}
         nextLabel={finished ? 'もう一度' : '次のお題へ'}
