@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
  * appears. Pending timers are cleared on hide and on unmount, so leaving
  * the screen or moving to the next round never shows a stale popup.
  */
-export function useDelayedPopup(delayMs = 2000) {
+export function useDelayedPopup(delayMs = 1500) {
   const [showPopup, setShowPopup] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
