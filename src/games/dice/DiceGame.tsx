@@ -29,8 +29,8 @@ export default function DiceGame() {
   const [settling, setSettling] = useState(false)
   const [result, setResult] = useState<Result | null>(null)
   const [lastRoll, setLastRoll] = useState<{ player: number; value: number } | null>(null)
-  // Dice BJ waits a longer beat (2.5s) before the drinker popup; other games use 1.5s.
-  const { showPopup, schedulePopup, hidePopup } = useDelayedPopup(2500)
+  // Drinker popup delay is 1.5s for every game (the hook default).
+  const { showPopup, schedulePopup, hidePopup } = useDelayedPopup()
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const busyRef = useRef(false)
 
@@ -74,7 +74,7 @@ export default function DiceGame() {
     }
     // Animation ends: stop rolling and show the final face only.
     // Remaining count, meter and result update after a short beat, and the
-    // drinker popup delay (2.5s) counts from that result display.
+    // drinker popup delay (1.5s) counts from that result display.
     timers.current.push(setTimeout(() => {
       setDie(value)
       setRolling(false)
