@@ -48,34 +48,31 @@ export function judgeHighLow(base: number, next: number, votes: HighLowVote[]): 
 export type MajorityVote = 'a' | 'b'
 export type MajorityResult = {
   kind: 'tie' | 'unanimous' | 'decided'
-  survivors: number[]
-  eliminated: number[]
+  /** Minority side: drinks this round. Empty on tie / unanimous. */
+  drinkers: number[]
   aCount: number
   bCount: number
 }
 
 /**
- * Majority game round: the larger side survives, the smaller side is
- * eliminated (and drinks). Ties and unanimous rounds eliminate nobody.
- * `alive` holds 1-based player numbers, `votes` aligns with it.
+ * Majority game round: everyone votes each round, the majority side
+ * does not drink and the minority side drinks. No elimination; the
+ * next question starts fresh with everyone. Ties and unanimous
+ * rounds have no drinkers. `players` holds 1-based player numbers,
+ * `votes` aligns with it.
  */
-export function judgeMajority(alive: number[], votes: MajorityVote[]): MajorityResult {
-  const aPlayers = alive.filter((_, i) => votes[i] === 'a')
-  const bPlayers = alive.filter((_, i) => votes[i] === 'b')
+export function judgeMajority(players: number[], votes: MajorityVote[]): MajorityResult {
+  const aPlayers = players.filter((_, i) => votes[i] === 'a')
+  const bPlayers = players.filter((_, i) => votes[i] === 'b')
   const base = { aCount: aPlayers.length, bCount: bPlayers.length }
   if (aPlayers.length === bPlayers.length) {
-    return { ...base, kind: 'tie', survivors: alive, eliminated: [] }
+    return { ...base, kind: 'tie', drinkers: [] }
   }
   if (aPlayers.length === 0 || bPlayers.length === 0) {
-    return { ...base, kind: 'unanimous', survivors: alive, eliminated: [] }
+    return { ...base, kind: 'unanimous', drinkers: [] }
   }
   const aWins = aPlayers.length > bPlayers.length
-  return {
-    ...base,
-    kind: 'decided',
-    survivors: aWins ? aPlayers : bPlayers,
-    eliminated: aWins ? bPlayers : aPlayers,
-  }
+  return { ...base, kind: 'decided', drinkers: aWins ? bPlayers : aPlayers }
 }
 
 export type BetrayalVote = 'cooperate' | 'betray'
