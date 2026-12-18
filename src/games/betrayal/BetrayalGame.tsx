@@ -11,7 +11,7 @@ import { sound } from '../../lib/sound'
 
 // Result kind is announced with an animation first; details and the
 // drinker popup (1.5s after the details) follow.
-const ANNOUNCE_MS = 1100
+const ANNOUNCE_MS = 2100
 const ANNOUNCE_TEXT = {
   'solo-betray': '裏切り成功',
   'multi-betray': '裏切り失敗',

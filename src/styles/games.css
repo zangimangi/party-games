@@ -167,7 +167,7 @@
   line-height: 1.2;
   letter-spacing: .06em;
   white-space: nowrap;
-  animation: announce-pop 1.1s steps(1) both;
+  animation: announce-pop 2.1s steps(1) both;
 }
 .betrayal-announce.is-solo-betray { color: var(--pink); text-shadow: 4px 4px 0 var(--ink), 8px 8px 0 rgba(0, 0, 0, .35); }
 .betrayal-announce.is-multi-betray { color: var(--cyan); text-shadow: 4px 4px 0 var(--ink), 8px 8px 0 rgba(0, 0, 0, .35); }
