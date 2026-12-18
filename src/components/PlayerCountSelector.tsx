@@ -3,9 +3,9 @@ import { sound } from '../lib/sound'
 type Props = { value: number; onChange: (value: number) => void }
 
 const MIN = 2
-const MAX = 20
+const MAX = 12
 
-/** Shared player-count stepper (2–20). The value is stored by usePlayerCount. */
+/** Player-count stepper (2–12), shown on the menu screen. Stored by usePlayerCount. */
 export default function PlayerCountSelector({ value, onChange }: Props) {
   const set = (count: number) => {
     const next = Math.min(MAX, Math.max(MIN, count))

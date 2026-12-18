@@ -40,12 +40,12 @@
 .vote-button {
   flex: 1; min-height: 104px; padding: 12px 8px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  border: 4px solid var(--ink); color: #fff;
+  border: 4px solid var(--ink); border-radius: 20px; color: #fff;
   font-size: 24px; line-height: 1.3;
-  box-shadow: inset -6px -6px 0 rgba(0, 0, 0, .22), inset 6px 6px 0 rgba(255, 255, 255, .3), 6px 6px 0 rgba(0, 0, 0, .45);
+  box-shadow: inset -6px -8px 0 rgba(0, 0, 0, .22), inset 6px 8px 0 rgba(255, 255, 255, .3), 0 8px 0 rgba(0, 0, 0, .55);
   overflow-wrap: anywhere;
 }
-.vote-button:active { transform: translate(4px, 4px); box-shadow: inset -6px -6px 0 rgba(0, 0, 0, .22), inset 6px 6px 0 rgba(255, 255, 255, .3), 2px 2px 0 rgba(0, 0, 0, .45); }
+.vote-button:active { transform: translateY(7px); box-shadow: inset -6px -8px 0 rgba(0, 0, 0, .22), inset 6px 8px 0 rgba(255, 255, 255, .3), 0 1px 0 rgba(0, 0, 0, .55); }
 .vote-button .vote-sub { font-family: var(--pixel); font-size: 10px; letter-spacing: .08em; }
 .vote-red { background: var(--red); }
 .vote-black { background: #181820; }
@@ -66,7 +66,7 @@
 /* Dice */
 .remaining-label { font-family: var(--pixel); font-size: 10px; color: #bfe8d2; letter-spacing: .1em; }
 .remaining-number { font-family: var(--pixel); font-size: clamp(52px, 15vw, 72px); line-height: 1.2; color: #fff; text-shadow: 5px 5px 0 var(--ink); }
-.remaining-number small { font-size: 16px; color: var(--muted); }
+.remaining-number small { font-size: 15px; color: var(--muted); margin-left: 8px; vertical-align: baseline; }
 .remaining-number.is-zero { color: var(--gold); }
 .remaining-number.is-negative { color: var(--red); }
 .meter {
@@ -90,21 +90,6 @@
 .pip.red { background: var(--red); }
 .last-roll { font-size: 17px; color: #dff3e6; text-shadow: 2px 2px 0 rgba(0, 0, 0, .55); min-height: 26px; }
 .last-roll strong { color: var(--gold); font-weight: 400; }
-
-/* ITO */
-.ito-number {
-  font-family: var(--pixel);
-  font-size: clamp(64px, 20vw, 96px);
-  line-height: 1.15; color: var(--gold);
-  text-shadow: 6px 6px 0 var(--ink);
-}
-.ito-hidden {
-  width: 150px; height: 190px;
-  display: grid; place-items: center;
-  border: 4px solid var(--ink); background: var(--panel);
-  box-shadow: inset 0 0 0 3px var(--panel-line), 7px 7px 0 rgba(0, 0, 0, .45);
-  font-family: var(--pixel); font-size: 44px; color: var(--cyan);
-}
 
 @media (max-width: 420px) {
   .vote-button { min-height: 96px; font-size: 20px; }

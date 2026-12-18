@@ -1,8 +1,10 @@
 import { useCallback, useState } from 'react'
 import GameLayout from '../../components/GameLayout'
 import ResetButtonOnGame from '../../components/ResetButtonOnGame'
+import { useMemberNames } from '../../hooks/useMemberNames'
 import { usePlayerCount } from '../../hooks/usePlayerCount'
 import { judgeHighLow, type HighLowVote } from '../../lib/gameLogic'
+import { playerLabel, playerListLabel } from '../../lib/members'
 import { sound } from '../../lib/sound'
 
 // Keep the base away from the edges so both HIGH and LOW stay possible.
@@ -10,7 +12,8 @@ const randomBase = () => Math.floor(Math.random() * 81) + 10
 const randomNext = () => Math.floor(Math.random() * 100) + 1
 
 export default function HighLowGame() {
-  const [playerCount, setPlayerCount] = usePlayerCount()
+  const [playerCount] = usePlayerCount()
+  const [memberNames] = useMemberNames()
   const [base, setBase] = useState(randomBase)
   const [votes, setVotes] = useState<HighLowVote[]>([])
   const [next, setNext] = useState<number | null>(null)
@@ -23,10 +26,6 @@ export default function HighLowGame() {
     setRound(1)
   }, [])
 
-  const changePlayers = (count: number) => {
-    setPlayerCount(count)
-    resetAll()
-  }
 
   const nextRound = () => {
     // The revealed number becomes the next base (clamped away from the edges).
@@ -39,8 +38,11 @@ export default function HighLowGame() {
   const readyToReveal = votes.length === playerCount && next === null
   const result = next === null ? null : judgeHighLow(base, next, votes)
   const highCount = votes.filter((vote) => vote === 'high').length
+  const drinkerPlayers = result
+    ? votes.flatMap((vote, i) => result.kind === 'same' || vote !== result.correct ? [i + 1] : [])
+    : []
 
-  return <GameLayout title="ハイアンドロー" playerCount={playerCount} onPlayerCountChange={changePlayers} onReset={resetAll}>
+  return <GameLayout title="ハイアンドロー" onReset={resetAll}>
     <section className="stage" aria-live="polite">
       <div className="stage-status">
         <span>ROUND {String(round).padStart(2, '0')}</span>
@@ -57,15 +59,15 @@ export default function HighLowGame() {
         </div>
         <p className="result-text">
           {result.kind === 'same'
-            ? <>同じ数字！<strong>全員{result.drinkers}人</strong>が飲む！</>
+            ? <>同じ数字！<strong>全員{result.drinkers}人</strong>が飲む！<br /><strong>{playerListLabel(memberNames, drinkerPlayers)}</strong></>
             : result.drinkers > 0
-              ? <>{result.correct === 'high' ? 'HIGH' : 'LOW'} の勝ち。外れた<strong>{result.drinkers}人</strong>が飲む！</>
+              ? <>{result.correct === 'high' ? 'HIGH' : 'LOW'} の勝ち。外れた<strong>{playerListLabel(memberNames, drinkerPlayers)}</strong>が飲む！</>
               : <>全員的中！飲む人なし！</>}
         </p>
       </> : readyToReveal ? (
         <p className="turn-label">全員の予想がそろった</p>
       ) : <>
-        <p className="turn-label"><b>{votes.length + 1}人目</b>の予想</p>
+        <p className="turn-label"><b>{playerLabel(memberNames, votes.length + 1)}</b>の予想</p>
         <div className="vote-buttons">
           <button type="button" className="vote-button vote-cyan" onClick={() => { sound.vote(); setVotes((v) => [...v, 'high']) }}>
             <span className="vote-sub">HIGH</span>▲ 高い

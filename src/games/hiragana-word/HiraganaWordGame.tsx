@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import GameLayout from '../../components/GameLayout'
 import ResetButtonOnGame from '../../components/ResetButtonOnGame'
-import { usePlayerCount } from '../../hooks/usePlayerCount'
 import { pickHiraganaPrompt } from '../../lib/gameLogic'
 import { sound } from '../../lib/sound'
 
@@ -9,7 +8,6 @@ type Prompt = { hiragana: string; length: number }
 type Phase = 'intro' | 'countdown' | 'prompt'
 
 export default function HiraganaWordGame() {
-  const [playerCount, setPlayerCount] = usePlayerCount()
   const [phase, setPhase] = useState<Phase>('intro')
   const [countdown, setCountdown] = useState(3)
   const [prompt, setPrompt] = useState<Prompt | null>(null)
@@ -44,12 +42,8 @@ export default function HiraganaWordGame() {
     setPhase('intro')
   }, [])
 
-  const changePlayers = (count: number) => {
-    setPlayerCount(count)
-    reset()
-  }
 
-  return <GameLayout title="ひらがなワードゲーム" playerCount={playerCount} onPlayerCountChange={changePlayers} onReset={reset}>
+  return <GameLayout title="ひらがなワードゲーム" onReset={reset}>
     <section className="stage" aria-live="polite">
       <div className="stage-status">
         <span>WORD GAME</span>

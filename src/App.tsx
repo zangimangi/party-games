@@ -5,7 +5,7 @@ import HighLowGame from './games/high-low/HighLowGame'
 import MinorityGame from './games/minority/MinorityGame'
 import RouletteGame from './games/roulette/RouletteGame'
 import HiraganaWordGame from './games/hiragana-word/HiraganaWordGame'
-import ItoTopicGame from './games/ito/ItoTopicGame'
+import BetrayalGame from './games/betrayal/BetrayalGame'
 
 function readRoute() { return window.location.hash.replace(/^#\/?/, '') || 'home' }
 export default function App() {
@@ -16,6 +16,6 @@ export default function App() {
   if (route === 'minority') return <MinorityGame />
   if (route === 'roulette') return <RouletteGame />
   if (route === 'hiragana-word') return <HiraganaWordGame />
-  if (route === 'ito') return <ItoTopicGame />
+  if (route === 'betrayal') return <BetrayalGame />
   return <Home onOpenGame={(game) => { window.location.hash = `/${game}` }} />
 }

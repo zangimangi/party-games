@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import GameLayout from '../../components/GameLayout'
 import ResetButtonOnGame from '../../components/ResetButtonOnGame'
+import { useMemberNames } from '../../hooks/useMemberNames'
 import { usePlayerCount } from '../../hooks/usePlayerCount'
 import {
   ROULETTE_SECTORS,
@@ -10,6 +11,7 @@ import {
   rouletteDrinkers,
   type RouletteColor,
 } from '../../lib/gameLogic'
+import { playerLabel, playerListLabel } from '../../lib/members'
 import { sound } from '../../lib/sound'
 import './roulette.css'
 
@@ -17,7 +19,8 @@ type Vote = 'red' | 'black'
 const COLOR_LABEL: Record<RouletteColor, string> = { red: '赤', black: '黒', green: '緑の0' }
 
 export default function RouletteGame() {
-  const [playerCount, setPlayerCount] = usePlayerCount()
+  const [playerCount] = usePlayerCount()
+  const [memberNames] = useMemberNames()
   const [votes, setVotes] = useState<Vote[]>([])
   const [spinning, setSpinning] = useState(false)
   const [result, setResult] = useState<RouletteColor | null>(null)
@@ -49,10 +52,6 @@ export default function RouletteGame() {
     setRound(1)
   }, [resetRound])
 
-  const changePlayers = (count: number) => {
-    setPlayerCount(count)
-    resetAll()
-  }
 
   const nextRound = () => {
     resetRound()
@@ -79,9 +78,12 @@ export default function RouletteGame() {
 
   const readyToSpin = votes.length === playerCount && !spinning && !result
   const drinkers = result ? rouletteDrinkers(result, votes) : 0
+  const drinkerPlayers = result
+    ? votes.flatMap((vote, i) => result === 'green' || vote !== result ? [i + 1] : [])
+    : []
   const status = result ? 'RESULT' : spinning ? 'SPINNING' : readyToSpin ? 'PLACE YOUR BET' : 'VOTE'
 
-  return <GameLayout title="ルーレット" playerCount={playerCount} onPlayerCountChange={changePlayers} onReset={resetAll}>
+  return <GameLayout title="ルーレット" onReset={resetAll}>
     <section className="stage" aria-live="polite">
       <div className="stage-status">
         <span>ROUND {String(round).padStart(2, '0')}</span>
@@ -99,9 +101,9 @@ export default function RouletteGame() {
         <div className={`roulette-result ${result}`}>{COLOR_LABEL[result]}</div>
         <p className="result-text">
           {result === 'green'
-            ? <>緑の0！<strong>全員{drinkers}人</strong>が飲む！</>
+            ? <>緑の0！<strong>全員{drinkers}人</strong>が飲む！<br /><strong>{playerListLabel(memberNames, drinkerPlayers)}</strong></>
             : drinkers > 0
-              ? <>外れた<strong>{drinkers}人</strong>が飲む！</>
+              ? <>外れた<strong>{playerListLabel(memberNames, drinkerPlayers)}</strong>が飲む！</>
               : <>全員的中！飲む人なし！</>}
         </p>
       </> : spinning ? (
@@ -109,7 +111,7 @@ export default function RouletteGame() {
       ) : readyToSpin ? (
         <p className="turn-label">全員の予想がそろった</p>
       ) : <>
-        <p className="turn-label"><b>{votes.length + 1}人目</b>の予想</p>
+        <p className="turn-label"><b>{playerLabel(memberNames, votes.length + 1)}</b>の予想</p>
         <div className="vote-buttons">
           <button type="button" className="vote-button vote-red" onClick={() => { sound.vote(); setVotes((v) => [...v, 'red']) }}>赤</button>
           <button type="button" className="vote-button vote-black" onClick={() => { sound.vote(); setVotes((v) => [...v, 'black']) }}>黒</button>

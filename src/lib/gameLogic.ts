@@ -33,7 +33,6 @@ export function diceInitial(playerCount: number): number {
   return Math.min(playerCount * 5, 35)
 }
 
-export const DICE_PASS_THRESHOLD = 6
 
 export type HighLowVote = 'high' | 'low'
 export type HighLowResult =
@@ -59,14 +58,21 @@ export function judgeMinority(aCount: number, bCount: number): MinorityResult {
   return { kind: 'minority', side, count, double: count === 1 }
 }
 
-/** Unique numbers in 1..100, shuffled. */
-export function dealItoNumbers(playerCount: number, random: () => number = Math.random): number[] {
-  const pool = Array.from({ length: 100 }, (_, i) => i + 1)
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1))
-    ;[pool[i], pool[j]] = [pool[j], pool[i]]
-  }
-  return pool.slice(0, playerCount)
+export type BetrayalVote = 'cooperate' | 'betray'
+export type BetrayalResult = {
+  kind: 'all-cooperate' | 'solo-betray' | 'multi-betray'
+  cooperators: number[]
+  betrayers: number[]
+  drinkers: number[]
+}
+
+/** Player numbers are 1-based, in vote order. */
+export function judgeBetrayal(votes: BetrayalVote[]): BetrayalResult {
+  const cooperators = votes.flatMap((vote, i) => vote === 'cooperate' ? [i + 1] : [])
+  const betrayers = votes.flatMap((vote, i) => vote === 'betray' ? [i + 1] : [])
+  if (betrayers.length === 0) return { kind: 'all-cooperate', cooperators, betrayers, drinkers: [] }
+  if (betrayers.length === 1) return { kind: 'solo-betray', cooperators, betrayers, drinkers: cooperators }
+  return { kind: 'multi-betray', cooperators, betrayers, drinkers: betrayers }
 }
 
 // Easy-to-answer kana only: no ゔ・ぢ・づ・ん・を.

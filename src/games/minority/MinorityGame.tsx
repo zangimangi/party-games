@@ -1,15 +1,18 @@
 import { useCallback, useState } from 'react'
 import GameLayout from '../../components/GameLayout'
 import ResetButtonOnGame from '../../components/ResetButtonOnGame'
+import { useMemberNames } from '../../hooks/useMemberNames'
 import { usePlayerCount } from '../../hooks/usePlayerCount'
 import { judgeMinority } from '../../lib/gameLogic'
 import { pickMinorityTopic, type MinorityTopic } from './topics'
+import { playerLabel, playerListLabel } from '../../lib/members'
 import { sound } from '../../lib/sound'
 
 type Vote = 'a' | 'b'
 
 export default function MinorityGame() {
-  const [playerCount, setPlayerCount] = usePlayerCount()
+  const [playerCount] = usePlayerCount()
+  const [memberNames] = useMemberNames()
   const [topic, setTopic] = useState<MinorityTopic>(() => pickMinorityTopic())
   const [votes, setVotes] = useState<Vote[]>([])
   const [revealed, setRevealed] = useState(false)
@@ -26,10 +29,6 @@ export default function MinorityGame() {
     setRound(1)
   }, [startRound])
 
-  const changePlayers = (count: number) => {
-    setPlayerCount(count)
-    resetAll()
-  }
 
   const nextRound = () => {
     startRound(topic)
@@ -40,8 +39,11 @@ export default function MinorityGame() {
   const bCount = votes.length - aCount
   const result = revealed ? judgeMinority(aCount, bCount) : null
   const readyToReveal = votes.length === playerCount && !revealed
+  const drinkerPlayers = result
+    ? votes.flatMap((vote, i) => result.kind === 'tie' || (result.kind === 'minority' && vote === result.side) ? [i + 1] : [])
+    : []
 
-  return <GameLayout title="多数派ゲーム" playerCount={playerCount} onPlayerCountChange={changePlayers} onReset={resetAll}>
+  return <GameLayout title="多数派ゲーム" onReset={resetAll}>
     <section className="stage" aria-live="polite">
       <div className="stage-status">
         <span>ROUND {String(round).padStart(2, '0')}</span>
@@ -57,15 +59,15 @@ export default function MinorityGame() {
         </div>
         <p className="result-text">
           {result.kind === 'tie'
-            ? <>同数！<strong>全員{playerCount}人</strong>が飲む！</>
+            ? <>同数！<strong>全員{playerCount}人</strong>が飲む！<br /><strong>{playerListLabel(memberNames, drinkerPlayers)}</strong></>
             : result.kind === 'unanimous'
               ? <>全員同じ！少数派なし、飲む人なし！</>
-              : <>少数派の<strong>「{result.side === 'a' ? topic.a : topic.b}」{result.count}人</strong>が飲む{result.double ? '（倍！）' : '！'}</>}
+              : <>少数派の<strong>「{result.side === 'a' ? topic.a : topic.b}」{playerListLabel(memberNames, drinkerPlayers)}</strong>が飲む{result.double ? '（倍！）' : '！'}</>}
         </p>
       </> : readyToReveal ? (
         <p className="turn-label">全員の回答がそろった</p>
       ) : <>
-        <p className="turn-label"><b>{votes.length + 1}人目</b>の回答</p>
+        <p className="turn-label"><b>{playerLabel(memberNames, votes.length + 1)}</b>の回答</p>
         <div className="vote-buttons">
           <button type="button" className="vote-button vote-cyan" onClick={() => { sound.vote(); setVotes((v) => [...v, 'a']) }}>{topic.a}</button>
           <button type="button" className="vote-button vote-pink" onClick={() => { sound.vote(); setVotes((v) => [...v, 'b']) }}>{topic.b}</button>
