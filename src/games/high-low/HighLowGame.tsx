@@ -66,7 +66,7 @@ export default function HighLowGame() {
           {result.kind === 'same'
             ? <>同じ数字！<strong>全員{result.drinkers}人</strong>が飲む！<br /><strong>{playerListLabel(memberNames, drinkerPlayers)}</strong></>
             : result.drinkers > 0
-              ? <>{result.correct === 'high' ? 'HIGH' : 'LOW'} の勝ち。外れた<strong>{playerListLabel(memberNames, drinkerPlayers)}</strong>が飲む！</>
+              ? <>{result.correct === 'high' ? 'HIGH' : 'LOW'} だった。外れた<strong>{playerListLabel(memberNames, drinkerPlayers)}</strong>が飲む！</>
               : <>全員的中！飲む人なし！</>}
         </p>
       </> : readyToReveal ? (
@@ -84,10 +84,10 @@ export default function HighLowGame() {
       </>}
     </section>
 
-    {showPopup && result && (
+    {showPopup && result && result.drinkers > 0 && (
       <DrinkerPopup
-        heading={result.drinkers === 0 ? '飲む人なし' : '飲むのは'}
-        names={result.drinkers === 0 ? [] : result.kind === 'same' ? ['全員'] : drinkerPlayers.map((player) => playerLabel(memberNames, player))}
+        heading="飲むのは"
+        names={result.kind === 'same' ? ['全員'] : drinkerPlayers.map((player) => playerLabel(memberNames, player))}
         sub={result.kind === 'same' ? playerListLabel(memberNames, drinkerPlayers) : undefined}
         onNext={nextRound}
         onClose={hidePopup}
@@ -96,7 +96,7 @@ export default function HighLowGame() {
     {next !== null
       ? <ResetButtonOnGame onClick={nextRound} />
       : <div className="actions">
-          <button type="button" className="button button-primary" onClick={() => { const value = randomNext(); setNext(value); const judged = judgeHighLow(base, value, votes); schedulePopup(() => { if (judged.drinkers === 0) sound.fanfare(); else sound.miss() }) }} disabled={!readyToReveal}>
+          <button type="button" className="button button-primary" onClick={() => { const value = randomNext(); setNext(value); const judged = judgeHighLow(base, value, votes); if (judged.drinkers > 0) schedulePopup(() => sound.miss()) }} disabled={!readyToReveal}>
             次の数字を公開
           </button>
           {votes.length > 0 && (

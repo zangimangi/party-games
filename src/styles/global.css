@@ -292,12 +292,6 @@ h1, h2, p { margin: 0; }
 .turn-label b { color: var(--gold); font-weight: 400; }
 .result-text { font-size: 22px; line-height: 1.6; color: var(--gold); text-shadow: 2px 2px 0 var(--ink); }
 .result-text strong { color: #fff; font-weight: 400; }
-.result-banner {
-  font-family: var(--pixel); font-size: clamp(20px, 6.4vw, 30px); letter-spacing: .06em;
-  color: var(--gold); text-shadow: 3px 3px 0 var(--red), 6px 6px 0 var(--ink);
-  margin-bottom: 6px;
-}
-.result-banner.is-over { color: var(--red); text-shadow: 3px 3px 0 #5a0d08, 6px 6px 0 var(--ink); }
 .player-list { margin-top: 14px; font-size: 15px; line-height: 1.8; color: #dff3e6; text-shadow: 2px 2px 0 rgba(0, 0, 0, .55); }
 /* Drinker popup (result emphasis) */
 .popup-overlay {

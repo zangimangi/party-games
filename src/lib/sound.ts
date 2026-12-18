@@ -131,10 +131,6 @@ export const sound = {
     tone(784, 0.08)
     tone(1046, 0.12, 0.08)
   },
-  fanfare() {
-    ;[523, 659, 784, 1046].forEach((freq, i) => tone(freq, 0.12, i * 0.09, { volume: 0.22 }))
-    tone(1318, 0.22, 0.38, { volume: 0.22 })
-  },
   miss() {
     ;[392, 330, 262, 196].forEach((freq, i) => tone(freq, 0.14, i * 0.11, { volume: 0.2, type: 'triangle' }))
   },

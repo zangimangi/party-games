@@ -34,7 +34,7 @@ export default function MinorityGame() {
 
   const result = revealed ? judgeMajority(alive, votes) : null
   // The game ends once 2 players remain, after at least one question
-  // (so a 2-player game still plays one round before both win).
+  // (so a 2-player game still plays one round before it ends).
   const finished = result !== null && result.survivors.length <= 2
   const readyToReveal = votes.length === alive.length && !revealed
   const eliminatedSoFar = result ? [...eliminatedAll, ...result.eliminated] : eliminatedAll
@@ -43,11 +43,7 @@ export default function MinorityGame() {
   const reveal = () => {
     const judged = judgeMajority(alive, votes)
     setRevealed(true)
-    schedulePopup(() => {
-      if (judged.survivors.length <= 2) sound.fanfare()
-      else if (judged.eliminated.length > 0) sound.miss()
-      else sound.reveal()
-    })
+    if (judged.eliminated.length > 0) schedulePopup(() => sound.miss())
   }
 
   const nextQuestion = () => {
@@ -71,9 +67,9 @@ export default function MinorityGame() {
     <section className="stage" aria-live="polite">
       <div className="stage-status">
         <span>ROUND {String(round).padStart(2, '0')}</span>
-        <span>{finished ? 'WINNER' : revealed ? 'RESULT' : readyToReveal ? 'READY' : 'VOTE'}</span>
+        <span>{revealed ? 'RESULT' : readyToReveal ? 'READY' : 'VOTE'}</span>
       </div>
-      <p className="instruction">多数側が残留、少数側は脱落して飲む。<br />最後の2人が優勝。</p>
+      <p className="instruction">多数側が残留、少数側は脱落して飲む。<br />最後の2人が残るまで続ける。</p>
       <div className="big-topic">
         <span className="topic-question">好きな方は？</span>
         {topic.a}<span className="topic-vs">vs</span>{topic.b}
@@ -88,13 +84,8 @@ export default function MinorityGame() {
           <div>{topic.a}<strong>{result.aCount}人</strong></div>
           <div>{topic.b}<strong>{result.bCount}人</strong></div>
         </div>
-        {finished && <div className="result-banner is-win">YOU WIN</div>}
         <p className="result-text">
-          {finished
-            ? <>優勝は<strong>{playerListLabel(memberNames, result.survivors)}</strong>！
-                {result.eliminated.length > 0 && <><br />飲む人は<strong>{playerListLabel(memberNames, result.eliminated)}</strong>（少数側・脱落）</>}
-                <br /><small>ジャンケンで勝敗を決めてもOK</small></>
-            : result.kind === 'tie'
+          {result.kind === 'tie'
               ? <>同数！飲む人なし（脱落なし）</>
               : result.kind === 'unanimous'
                 ? <>全員同じ！飲む人なし（脱落なし）</>
@@ -111,16 +102,10 @@ export default function MinorityGame() {
       </>}
     </section>
 
-    {showPopup && result && (
+    {showPopup && result && result.eliminated.length > 0 && (
       <DrinkerPopup
-        heading={finished ? '優勝は' : result.eliminated.length > 0 ? '飲むのは' : '飲む人なし'}
-        names={finished
-          ? result.survivors.map((player) => playerLabel(memberNames, player))
-          : result.eliminated.map((player) => playerLabel(memberNames, player))}
-        sub={finished
-          ? [result.eliminated.length > 0 ? `飲む人: ${playerListLabel(memberNames, result.eliminated)}` : null,
-             'ジャンケンで勝敗を決めてもOK'].filter(Boolean).join('\n')
-          : result.eliminated.length === 0 ? '脱落なし' : undefined}
+        heading="飲むのは"
+        names={result.eliminated.map((player) => playerLabel(memberNames, player))}
         nextLabel={finished ? 'もう一度' : '次のお題へ'}
         onNext={finished ? resetAll : nextQuestion}
         onClose={hidePopup}

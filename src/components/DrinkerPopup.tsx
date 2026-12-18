@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { sound } from '../lib/sound'
 
 type Props = {
-  /** Big pixel heading, e.g. 飲むのは / 飲む人なし / 指名できるのは */
+  /** Big pixel heading, e.g. 飲むのは (drinkers only) */
   heading: string
   /** Names to show big (already resolved: registered name or ○人目). */
   names: string[]

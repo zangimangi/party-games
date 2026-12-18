@@ -38,11 +38,9 @@ export default function BetrayalGame() {
   const reveal = () => {
     const judged = judgeBetrayal(votes)
     setRevealed(true)
-    schedulePopup(() => {
-      if (judged.kind === 'all-cooperate') sound.fanfare()
-      else if (judged.kind === 'solo-betray') sound.reveal()
-      else sound.miss()
-    })
+    if (judged.drinkers.length > 0) {
+      schedulePopup(() => { if (judged.kind === 'solo-betray') sound.reveal(); else sound.miss() })
+    }
   }
 
   return <GameLayout title="裏切りゲーム" playerCount={playerCount} onReset={resetAll}>
@@ -51,12 +49,9 @@ export default function BetrayalGame() {
         <span>ROUND {String(round).padStart(2, '0')}</span>
         <span>{revealed ? 'RESULT' : readyToReveal ? 'READY' : 'VOTE'}</span>
       </div>
-      <p className="instruction">1人だけ裏切れば勝ち。2人以上は飲む。<br />全員協力なら飲む人なし。</p>
+      <p className="instruction">1人だけ裏切れば他の全員が飲む。2人以上は裏切り者が飲む。<br />全員協力なら飲む人なし。</p>
 
       {result ? <>
-        <div className={`result-banner ${result.kind === 'multi-betray' ? 'is-over' : 'is-win'}`}>
-          {result.kind === 'multi-betray' ? 'GAME OVER' : 'YOU WIN'}
-        </div>
         <div className="tally">
           <div>協力<strong>{result.cooperators.length}人</strong></div>
           <div>裏切り<strong>{result.betrayers.length}人</strong></div>
@@ -65,8 +60,8 @@ export default function BetrayalGame() {
           {result.kind === 'all-cooperate'
             ? <>全員協力！飲む人なし！</>
             : result.kind === 'solo-betray'
-              ? <><strong>{playerLabel(memberNames, result.betrayers[0])}</strong>だけ裏切り成功！<br /><strong>{playerListLabel(memberNames, result.drinkers)}</strong>が飲む！</>
-              : <>裏切り{result.betrayers.length}人で失敗！<br /><strong>{playerListLabel(memberNames, result.drinkers)}</strong>が飲む！</>}
+              ? <><strong>{playerLabel(memberNames, result.betrayers[0])}</strong>だけ裏切り！<br /><strong>{playerListLabel(memberNames, result.drinkers)}</strong>が飲む！</>
+              : <>裏切り{result.betrayers.length}人！<br /><strong>{playerListLabel(memberNames, result.drinkers)}</strong>が飲む！</>}
         </p>
         <p className="player-list">協力: {playerListLabel(memberNames, result.cooperators)}<br />裏切り: {playerListLabel(memberNames, result.betrayers)}</p>
       </> : readyToReveal ? (
@@ -84,9 +79,9 @@ export default function BetrayalGame() {
       </>}
     </section>
 
-    {showPopup && result && (
+    {showPopup && result && result.drinkers.length > 0 && (
       <DrinkerPopup
-        heading={result.kind === 'all-cooperate' ? '飲む人なし' : '飲むのは'}
+        heading="飲むのは"
         names={result.drinkers.map((player) => playerLabel(memberNames, player))}
         onNext={nextRound}
         onClose={hidePopup}

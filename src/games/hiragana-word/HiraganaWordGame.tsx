@@ -52,7 +52,7 @@ export default function HiraganaWordGame() {
         <span>{phase === 'countdown' ? 'READY?' : phase === 'prompt' ? 'GO!' : 'START'}</span>
       </div>
       {phase === 'intro' && <>
-        <p className="instruction">お題のひらがなを含む、指定文字数の単語を<br />誰よりも早く答えた人の勝ち。</p>
+        <p className="instruction">お題のひらがなを含む、指定文字数の単語を<br />誰よりも早く答えよう。</p>
         <div className="big-kana" aria-hidden="true">あ</div>
       </>}
       {phase === 'countdown' && <>

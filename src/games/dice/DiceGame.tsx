@@ -66,7 +66,7 @@ export default function DiceGame() {
       const next = remaining - value
       setRemaining(next)
       if (next < 0) { setResult({ type: 'over', player: currentPlayer }); schedulePopup(() => sound.miss()) }
-      else if (next === 0) { setResult({ type: 'exact', player: currentPlayer }); schedulePopup(() => sound.fanfare()) }
+      else if (next === 0) { setResult({ type: 'exact', player: currentPlayer }); sound.reveal() }
       else { setCurrentPlayer(nextPlayer(currentPlayer)); sound.reveal() }
     }, 850))
   }
@@ -119,9 +119,9 @@ export default function DiceGame() {
       {!result && <p className="instruction">超えたら飲む。ぴったりなら指名。</p>}
     </section>
 
-    {showPopup && result && (
+    {showPopup && result && result.type === 'over' && (
       <DrinkerPopup
-        heading={result.type === 'exact' ? '指名できるのは' : '飲むのは'}
+        heading="飲むのは"
         names={[playerLabel(memberNames, result.player)]}
         onNext={() => reset(playerCount)}
         onClose={hidePopup}

@@ -74,11 +74,9 @@ export default function RouletteGame() {
       const color = rouletteColorAt(nextRotation)
       setResult(color)
       const drinkers = rouletteDrinkers(color, votes)
-      schedulePopup(() => {
-        if (drinkers === 0) sound.fanfare()
-        else if (color === 'white') sound.miss()
-        else sound.reveal()
-      })
+      if (drinkers > 0) {
+        schedulePopup(() => { if (color === 'white') sound.miss(); else sound.reveal() })
+      }
     }, ROULETTE_SPIN_MS)
   }
 
@@ -125,10 +123,10 @@ export default function RouletteGame() {
       </>}
     </section>
 
-    {showPopup && result && (
+    {showPopup && result && drinkers > 0 && (
       <DrinkerPopup
-        heading={drinkers === 0 ? '飲む人なし' : '飲むのは'}
-        names={drinkers === 0 ? [] : result === 'white' ? ['全員'] : drinkerPlayers.map((player) => playerLabel(memberNames, player))}
+        heading="飲むのは"
+        names={result === 'white' ? ['全員'] : drinkerPlayers.map((player) => playerLabel(memberNames, player))}
         sub={result === 'white' ? playerListLabel(memberNames, drinkerPlayers) : undefined}
         onNext={nextRound}
         onClose={hidePopup}
