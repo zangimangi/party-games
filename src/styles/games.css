@@ -6,6 +6,21 @@
   line-height: 1.15;
   color: #fff;
   text-shadow: 5px 5px 0 var(--ink);
+  min-height: 1.15em;
+}
+/* High-Low slot reveal: flicker while cycling, pop when settled. */
+.big-number.is-revealing { color: var(--cyan); animation: number-flicker .18s steps(1) infinite; }
+@keyframes number-flicker {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(-4px); opacity: .55; }
+}
+.big-number.is-revealed { color: var(--gold); animation: number-pop .5s steps(1) both; }
+@keyframes number-pop {
+  0% { transform: scale(1.45); }
+  35% { transform: scale(1.45); opacity: .4; }
+  55% { transform: scale(1.18); opacity: 1; }
+  75% { transform: scale(1.18); opacity: .55; }
+  100% { transform: scale(1); opacity: 1; }
 }
 .big-kana {
   font-size: clamp(96px, 30vw, 140px);
@@ -89,12 +104,40 @@
 .meter.is-low .meter-fill { background: var(--gold); }
 .meter.is-zero .meter-fill { background: var(--gold); }
 .meter.is-negative .meter-fill { background: var(--red); }
+.tap-hint {
+  height: 30px; margin-top: 12px;
+  font-family: 'Press Start 2P', monospace; font-size: 15px; letter-spacing: .12em;
+  color: var(--gold); text-shadow: 2px 2px 0 rgba(0, 0, 0, .6);
+  visibility: hidden;
+}
+.tap-hint.is-visible { visibility: visible; animation: tap-bounce .8s steps(1) infinite; }
+@keyframes tap-bounce {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(-6px); opacity: .45; }
+}
 .die {
-  width: 148px; height: 148px; margin: 20px auto 6px;
+  appearance: none; font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  width: 148px; height: 148px; margin: 4px auto 6px;
   background: #f8f8f8; border: 5px solid var(--ink);
   box-shadow: inset -10px -10px 0 #cfd2dc, 8px 8px 0 rgba(0, 0, 0, .45);
   display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
   padding: 22px;
+}
+.die:disabled { opacity: 1; cursor: default; }
+.die:not(:disabled):active { transform: translate(3px, 3px); box-shadow: inset -10px -10px 0 #cfd2dc, 5px 5px 0 rgba(0, 0, 0, .45); }
+/* Roll shake; duration must match ROLL_MS in DiceGame.tsx. */
+.die.is-rolling { animation: dice-shake .9s steps(1) both; }
+@keyframes dice-shake {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  12% { transform: translate(-7px, 4px) rotate(-9deg); }
+  25% { transform: translate(6px, -6px) rotate(8deg); }
+  37% { transform: translate(-5px, -4px) rotate(-6deg); }
+  50% { transform: translate(7px, 5px) rotate(10deg); }
+  62% { transform: translate(-6px, 2px) rotate(-8deg); }
+  75% { transform: translate(4px, -3px) rotate(5deg); }
+  87% { transform: translate(-2px, 2px) rotate(-3deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
 }
 .pip { width: 24px; height: 24px; background: #181820; place-self: center; }
 .pip.off { background: transparent; }
@@ -111,6 +154,31 @@
 @media (prefers-reduced-motion: reduce) {
   .countdown { animation: none; }
   .meter-fill { transition: none; }
+  .die.is-rolling { animation: none; }
+  .tap-hint.is-visible { animation: none; }
+  .big-number.is-revealing, .big-number.is-revealed { animation: none; }
+  .betrayal-announce { animation: none; }
+}
+
+/* Betrayal result announcement (before the result details). */
+.betrayal-announce {
+  margin: 34px 0 26px;
+  font-size: clamp(42px, 13vw, 64px);
+  line-height: 1.2;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  animation: announce-pop 1.1s steps(1) both;
+}
+.betrayal-announce.is-solo-betray { color: var(--pink); text-shadow: 4px 4px 0 var(--ink), 8px 8px 0 rgba(0, 0, 0, .35); }
+.betrayal-announce.is-multi-betray { color: var(--cyan); text-shadow: 4px 4px 0 var(--ink), 8px 8px 0 rgba(0, 0, 0, .35); }
+.betrayal-announce.is-all-cooperate { color: var(--green); text-shadow: 4px 4px 0 var(--ink), 8px 8px 0 rgba(0, 0, 0, .35); }
+@keyframes announce-pop {
+  0% { transform: translateX(-36px) scale(.6); opacity: 0; }
+  18% { transform: translateX(0) scale(1.18); opacity: 1; }
+  36% { transform: scale(1.18); opacity: .35; }
+  54% { transform: scale(1.08); opacity: 1; }
+  72% { transform: scale(1.08); opacity: .5; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 .topic-question {

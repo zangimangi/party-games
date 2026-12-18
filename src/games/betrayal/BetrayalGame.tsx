@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import DrinkerPopup from '../../components/DrinkerPopup'
 import GameLayout from '../../components/GameLayout'
 import ResetButtonOnGame from '../../components/ResetButtonOnGame'
@@ -9,15 +9,30 @@ import { judgeBetrayal, type BetrayalVote } from '../../lib/gameLogic'
 import { playerLabel, playerListLabel } from '../../lib/members'
 import { sound } from '../../lib/sound'
 
+// Result kind is announced with an animation first; details and the
+// drinker popup (1.5s after the details) follow.
+const ANNOUNCE_MS = 1100
+const ANNOUNCE_TEXT = {
+  'solo-betray': '裏切り成功',
+  'multi-betray': '裏切り失敗',
+  'all-cooperate': '全員協力',
+} as const
+
 export default function BetrayalGame() {
   const [playerCount] = usePlayerCount()
   const [memberNames] = useMemberNames()
   const [votes, setVotes] = useState<BetrayalVote[]>([])
   const [revealed, setRevealed] = useState(false)
+  const [announcing, setAnnouncing] = useState(false)
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = [] }
+  useEffect(() => clearTimers, [])
   const [round, setRound] = useState(1)
   const { showPopup, schedulePopup, hidePopup } = useDelayedPopup()
 
   const resetAll = useCallback(() => {
+    clearTimers()
+    setAnnouncing(false)
     setVotes([])
     setRevealed(false)
     setRound(1)
@@ -26,32 +41,42 @@ export default function BetrayalGame() {
 
 
   const nextRound = () => {
+    clearTimers()
+    setAnnouncing(false)
     setVotes([])
     setRevealed(false)
     hidePopup()
     setRound((value) => value + 1)
   }
 
-  const result = revealed ? judgeBetrayal(votes) : null
-  const readyToReveal = votes.length === playerCount && !revealed
+  const judged = judgeBetrayal(votes)
+  const result = revealed ? judged : null
+  const readyToReveal = votes.length === playerCount && !revealed && !announcing
 
   const reveal = () => {
-    const judged = judgeBetrayal(votes)
-    setRevealed(true)
-    if (judged.drinkers.length > 0) {
-      schedulePopup(() => { if (judged.kind === 'solo-betray') sound.reveal(); else sound.miss() })
-    }
+    if (!readyToReveal) return
+    setAnnouncing(true)
+    if (judged.kind === 'solo-betray') sound.reveal()
+    else if (judged.kind === 'multi-betray') sound.miss()
+    else sound.go()
+    timers.current.push(setTimeout(() => {
+      setAnnouncing(false)
+      setRevealed(true)
+      if (judged.drinkers.length > 0) schedulePopup()
+    }, ANNOUNCE_MS))
   }
 
   return <GameLayout title="裏切りゲーム" playerCount={playerCount} onReset={resetAll}>
     <section className="stage" aria-live="polite">
       <div className="stage-status">
         <span>ROUND {String(round).padStart(2, '0')}</span>
-        <span>{revealed ? 'RESULT' : readyToReveal ? 'READY' : 'VOTE'}</span>
+        <span>{revealed ? 'RESULT' : announcing ? 'RESULT' : readyToReveal ? 'READY' : 'VOTE'}</span>
       </div>
       <p className="instruction">1人だけ裏切れば他の全員が飲む。2人以上は裏切り者が飲む。<br />全員協力なら飲む人なし。</p>
 
-      {result ? <>
+      {announcing ? (
+        <div className={`betrayal-announce is-${judged.kind}`}>{ANNOUNCE_TEXT[judged.kind]}</div>
+      ) : result ? <>
         <div className="tally">
           <div>協力<strong>{result.cooperators.length}人</strong></div>
           <div>裏切り<strong>{result.betrayers.length}人</strong></div>
@@ -91,9 +116,9 @@ export default function BetrayalGame() {
       ? <ResetButtonOnGame onClick={nextRound} />
       : <div className="actions">
           <button type="button" className="button button-primary" onClick={reveal} disabled={!readyToReveal}>
-            結果を見る
+            {announcing ? '発表中…' : '結果を見る'}
           </button>
-          {votes.length > 0 && (
+          {votes.length > 0 && !announcing && (
             <div className="actions-row">
               <button type="button" className="button button-quiet" onClick={() => { sound.cursor(); setVotes((v) => v.slice(0, -1)) }}>1つ戻る</button>
             </div>

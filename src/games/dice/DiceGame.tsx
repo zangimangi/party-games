@@ -10,6 +10,11 @@ import { playerLabel } from '../../lib/members'
 import { sound } from '../../lib/sound'
 
 type Result = { type: 'over' | 'exact'; player: number }
+// Roll animation length; keep in sync with the .die.is-rolling animation in games.css.
+const ROLL_MS = 900
+// Beat after the die stops before the remaining count / result update,
+// so the result never appears while the die is still rolling.
+const SETTLE_MS = 250
 const PIPS: Record<number, number[]> = {
   1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8],
 }
@@ -21,6 +26,7 @@ export default function DiceGame() {
   const [currentPlayer, setCurrentPlayer] = useState(1)
   const [die, setDie] = useState(5)
   const [rolling, setRolling] = useState(false)
+  const [settling, setSettling] = useState(false)
   const [result, setResult] = useState<Result | null>(null)
   const [lastRoll, setLastRoll] = useState<{ player: number; value: number } | null>(null)
   // Dice BJ waits a longer beat (2.5s) before the drinker popup; other games use 1.5s.
@@ -38,6 +44,7 @@ export default function DiceGame() {
     clearTimers()
     busyRef.current = false
     setRolling(false)
+    setSettling(false)
     setRemaining(diceInitial(count))
     setCurrentPlayer(1)
     setDie(5)
@@ -55,21 +62,34 @@ export default function DiceGame() {
     setRolling(true)
     sound.tick()
     const value = Math.floor(Math.random() * 6) + 1
-    // Cycle faces in steps while rolling, then settle on the result.
-    for (let i = 0; i < 7; i++) {
-      timers.current.push(setTimeout(() => { setDie(Math.floor(Math.random() * 6) + 1); sound.tick() }, i * 110))
+    // Cycle faces in steps while rolling. The final face is excluded so the
+    // result face never shows during the animation.
+    for (let i = 0; i < 8; i++) {
+      timers.current.push(setTimeout(() => {
+        let face = Math.floor(Math.random() * 5) + 1
+        if (face >= value) face += 1
+        setDie(face)
+        sound.tick()
+      }, i * 110))
     }
+    // Animation ends: stop rolling and show the final face only.
+    // Remaining count, meter and result update after a short beat, and the
+    // drinker popup delay (2.5s) counts from that result display.
     timers.current.push(setTimeout(() => {
       setDie(value)
       setRolling(false)
-      busyRef.current = false
-      setLastRoll({ player: currentPlayer, value })
-      const next = remaining - value
-      setRemaining(next)
-      if (next < 0) { setResult({ type: 'over', player: currentPlayer }); schedulePopup(() => sound.miss()) }
-      else if (next === 0) { setResult({ type: 'exact', player: currentPlayer }); sound.reveal() }
-      else { setCurrentPlayer(nextPlayer(currentPlayer)); sound.reveal() }
-    }, 850))
+      setSettling(true)
+      timers.current.push(setTimeout(() => {
+        setSettling(false)
+        busyRef.current = false
+        setLastRoll({ player: currentPlayer, value })
+        const next = remaining - value
+        setRemaining(next)
+        if (next < 0) { setResult({ type: 'over', player: currentPlayer }); schedulePopup(() => sound.miss()) }
+        else if (next === 0) { setResult({ type: 'exact', player: currentPlayer }); sound.reveal() }
+        else { setCurrentPlayer(nextPlayer(currentPlayer)); sound.reveal() }
+      }, SETTLE_MS))
+    }, ROLL_MS))
   }
 
 
@@ -99,11 +119,18 @@ export default function DiceGame() {
         />
       </div>
 
-      <div className="die" role="img" aria-label={`サイコロ ${die}の目`}>
+      <div className={`tap-hint${!rolling && !settling && !result ? ' is-visible' : ''}`} aria-hidden="true">TAP!</div>
+      <button
+        type="button"
+        className={`die${rolling ? ' is-rolling' : ''}`}
+        onClick={roll}
+        disabled={rolling || settling || !!result}
+        aria-label={rolling ? 'サイコロ回転中' : settling || result ? `サイコロ ${die}の目` : 'サイコロを振る'}
+      >
         {Array.from({ length: 9 }, (_, i) => (
           <span key={i} className={`pip${PIPS[die].includes(i) ? (die === 1 ? ' red' : '') : ' off'}`} />
         ))}
-      </div>
+      </button>
       <p className="last-roll">
         {lastRoll && !rolling ? <><strong>{playerLabel(memberNames, lastRoll.player)}</strong>が {lastRoll.value} を出した</> : ' '}
       </p>
@@ -128,14 +155,6 @@ export default function DiceGame() {
         onClose={hidePopup}
       />
     )}
-    {result
-      ? <ResetButtonOnGame onClick={() => reset(playerCount)} />
-      : <div className="actions">
-          <div className="actions-row">
-            <button type="button" className="button button-primary" onClick={roll} disabled={rolling}>
-              {rolling ? '回転中…' : 'サイコロを振る'}
-            </button>
-          </div>
-        </div>}
+    {result && <ResetButtonOnGame onClick={() => reset(playerCount)} />}
   </GameLayout>
 }
