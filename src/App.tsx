@@ -6,6 +6,7 @@ import MinorityGame from './games/minority/MinorityGame'
 import RouletteGame from './games/roulette/RouletteGame'
 import HiraganaWordGame from './games/hiragana-word/HiraganaWordGame'
 import BetrayalGame from './games/betrayal/BetrayalGame'
+import Settings from './pages/Settings'
 import { unlockAudio } from './lib/sound'
 
 function readRoute() { return window.location.hash.replace(/^#\/?/, '') || 'home' }
@@ -31,5 +32,6 @@ export default function App() {
   if (route === 'roulette') return <RouletteGame />
   if (route === 'hiragana-word') return <HiraganaWordGame />
   if (route === 'betrayal') return <BetrayalGame />
+  if (route === 'settings') return <Settings />
   return <Home onOpenGame={(game) => { window.location.hash = `/${game}` }} />
 }

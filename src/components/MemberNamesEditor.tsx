@@ -6,12 +6,12 @@ type Props = {
   playerCount: number
   names: string[]
   onChangeName: (index: number, value: string) => void
+  initialOpen?: boolean
 }
 
-/** Optional member-name registration on the menu screen. Open by default
- *  only when at least one name is already registered. */
-export default function MemberNamesEditor({ playerCount, names, onChangeName }: Props) {
-  const [open, setOpen] = useState(() => names.some((name) => name.trim() !== ''))
+/** Optional member-name registration, edited on the settings screen. */
+export default function MemberNamesEditor({ playerCount, names, onChangeName, initialOpen }: Props) {
+  const [open, setOpen] = useState(() => initialOpen ?? names.some((name) => name.trim() !== ''))
 
   return <section className="member-names">
     <button

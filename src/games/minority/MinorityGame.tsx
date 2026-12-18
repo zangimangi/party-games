@@ -46,7 +46,7 @@ export default function MinorityGame() {
     ? votes.flatMap((vote, i) => result.kind === 'tie' || (result.kind === 'minority' && vote === result.side) ? [i + 1] : [])
     : []
 
-  return <GameLayout title="多数派ゲーム" onReset={resetAll}>
+  return <GameLayout title="多数派ゲーム" playerCount={playerCount} onReset={resetAll}>
     <section className="stage" aria-live="polite">
       <div className="stage-status">
         <span>ROUND {String(round).padStart(2, '0')}</span>

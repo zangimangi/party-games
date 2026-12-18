@@ -43,7 +43,7 @@ export default function BetrayalGame() {
     else sound.miss()
   }
 
-  return <GameLayout title="裏切りゲーム" onReset={resetAll}>
+  return <GameLayout title="裏切りゲーム" playerCount={playerCount} onReset={resetAll}>
     <section className="stage" aria-live="polite">
       <div className="stage-status">
         <span>ROUND {String(round).padStart(2, '0')}</span>

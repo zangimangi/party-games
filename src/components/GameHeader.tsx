@@ -4,10 +4,11 @@ import { sound } from '../lib/sound'
 
 type Props = {
   title: string
+  playerCount: number
   onReset: () => void
 }
 
-export default function GameHeader({ title, onReset }: Props) {
+export default function GameHeader({ title, playerCount, onReset }: Props) {
   return <header className="game-header">
     <div className="game-header-row">
       <a className="back-button" href="#/" aria-label="メニューへ" onClick={() => sound.cursor()}>◀</a>
@@ -15,6 +16,7 @@ export default function GameHeader({ title, onReset }: Props) {
       <SoundToggle />
     </div>
     <div className="game-controls">
+      <span className="player-display">PLAYER <b>{playerCount}</b></span>
       <ResetButton onClick={onReset} />
     </div>
   </header>

@@ -46,7 +46,7 @@ export default function HighLowGame() {
     ? votes.flatMap((vote, i) => result.kind === 'same' || vote !== result.correct ? [i + 1] : [])
     : []
 
-  return <GameLayout title="ハイアンドロー" onReset={resetAll}>
+  return <GameLayout title="ハイアンドロー" playerCount={playerCount} onReset={resetAll}>
     <section className="stage" aria-live="polite">
       <div className="stage-status">
         <span>ROUND {String(round).padStart(2, '0')}</span>

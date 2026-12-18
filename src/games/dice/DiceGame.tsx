@@ -73,7 +73,7 @@ export default function DiceGame() {
 
   const initialValue = diceInitial(playerCount)
 
-  return <GameLayout title="サイコロブラックジャック" onReset={() => reset(playerCount)}>
+  return <GameLayout title="サイコロブラックジャック" playerCount={playerCount} onReset={() => reset(playerCount)}>
     <section className="stage" aria-live="polite">
       <div className="stage-status">
         <span>DICE BJ</span>

@@ -1,8 +1,5 @@
-import MemberNamesEditor from '../components/MemberNamesEditor'
-import PlayerCountSelector from '../components/PlayerCountSelector'
 import SoundToggle from '../components/SoundToggle'
 import { sound } from '../lib/sound'
-import { useMemberNames } from '../hooks/useMemberNames'
 import { usePlayerCount } from '../hooks/usePlayerCount'
 
 type Props = { onOpenGame: (game: string) => void }
@@ -17,8 +14,7 @@ const games = [
 ]
 
 export default function Home({ onOpenGame }: Props) {
-  const [playerCount, setPlayerCount] = usePlayerCount()
-  const [memberNames, updateMemberName] = useMemberNames()
+  const [playerCount] = usePlayerCount()
   return <>
     <div className="bulbs" aria-hidden="true" />
     <main className="home-page">
@@ -26,10 +22,12 @@ export default function Home({ onOpenGame }: Props) {
         <div className="sign">飲み<em>ゲー！</em></div>
         <div className="home-top-right"><div className="credit">HI-SCORE <b>999900</b><br />CREDIT <b>06</b></div><SoundToggle /></div>
       </header>
-      <div className="home-players">
-        <PlayerCountSelector value={playerCount} onChange={setPlayerCount} />
+      <div className="home-setting-row">
+        <span className="player-display">PLAYER <b>{playerCount}</b></span>
+        <a className="button button-quiet setting-button" href="#/settings" onClick={() => sound.cursor()}>
+          SETTING 設定
+        </a>
       </div>
-      <MemberNamesEditor playerCount={playerCount} names={memberNames} onChangeName={updateMemberName} />
       <div className="press-start blink">INSERT COIN</div>
       <div className="select-label">STAGE SELECT <span className="blink">▼</span></div>
       <nav className="game-list" aria-label="ゲーム一覧">

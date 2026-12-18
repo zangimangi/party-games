@@ -106,6 +106,19 @@ h1, h2, p { margin: 0; }
   font-family: var(--pixel); font-size: 11px; letter-spacing: .14em; color: var(--gold);
   text-shadow: 2px 2px 0 var(--ink);
 }
+.player-display {
+  display: inline-flex; align-items: baseline; gap: 8px;
+  padding: 9px 14px; min-height: 48px;
+  border: 3px solid var(--ink); background: rgba(0, 0, 0, .4);
+  box-shadow: inset 0 0 0 2px var(--panel-line), 3px 3px 0 var(--ink);
+  font-family: var(--pixel); font-size: 11px; letter-spacing: .08em; color: var(--muted);
+}
+.player-display b { font-size: 20px; font-weight: 400; color: var(--gold); }
+.home-setting-row {
+  margin-top: 22px;
+  display: flex; align-items: stretch; justify-content: space-between; gap: 12px;
+}
+.setting-button { min-height: 48px; font-size: 17px; }
 .select-label { margin: 16px 0 12px; font-family: var(--pixel); font-size: 10px; color: var(--cyan); letter-spacing: .08em; }
 .blink { animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
@@ -160,7 +173,7 @@ h1, h2, p { margin: 0; }
 .back-button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .game-title { flex: 1; min-width: 0; text-align: center; font-size: 23px; font-weight: 400; color: var(--gold); text-shadow: 2px 2px 0 var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .header-spacer { width: 48px; flex: none; }
-.game-controls { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 14px; }
+.game-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
 .player-count-control { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--muted); }
 .player-count-label { white-space: nowrap; }
 .stepper {

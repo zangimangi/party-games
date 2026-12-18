@@ -87,7 +87,7 @@ export default function RouletteGame() {
     : []
   const status = result ? 'RESULT' : spinning ? 'SPINNING' : readyToSpin ? 'PLACE YOUR BET' : 'VOTE'
 
-  return <GameLayout title="ルーレット" onReset={resetAll}>
+  return <GameLayout title="ルーレット" playerCount={playerCount} onReset={resetAll}>
     <section className="stage" aria-live="polite">
       <div className="stage-status">
         <span>ROUND {String(round).padStart(2, '0')}</span>
