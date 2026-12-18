@@ -39,10 +39,17 @@ export default function MinorityGame() {
   const readyToReveal = votes.length === alive.length && !revealed
   const eliminatedSoFar = result ? [...eliminatedAll, ...result.eliminated] : eliminatedAll
   const aliveNow = result ? result.survivors : alive
+  const majoritySide = result?.kind === 'decided' ? (result.aCount > result.bCount ? 'a' : 'b') : null
+  const choiceClass = (side: 'a' | 'b') =>
+    !result ? '' : result.kind === 'tie' ? ' is-even'
+      : majoritySide === side || (result.kind === 'unanimous' && (side === 'a' ? result.aCount : result.bCount) > 0)
+        ? ' is-majority' : ' is-minority'
 
   const reveal = () => {
     const judged = judgeMajority(alive, votes)
     setRevealed(true)
+    if (judged.kind === 'decided') sound.result()
+    else sound.reveal()
     if (judged.eliminated.length > 0) schedulePopup(() => sound.miss())
   }
 
@@ -71,8 +78,10 @@ export default function MinorityGame() {
       </div>
       <p className="instruction">多数側が残留、少数側は脱落して飲む。<br />最後の2人が残るまで続ける。</p>
       <div className="big-topic">
-        <span className="topic-question">好きな方は？</span>
-        {topic.a}<span className="topic-vs">vs</span>{topic.b}
+        <span className="topic-question">どっち派？</span>
+        <span className={`topic-choice${choiceClass('a')}`}>{topic.a}</span>
+        <span className="topic-vs">vs</span>
+        <span className={`topic-choice${choiceClass('b')}`}>{topic.b}</span>
       </div>
       <p className="player-list">
         残り{aliveNow.length}人: {playerListLabel(memberNames, aliveNow)}
@@ -81,15 +90,15 @@ export default function MinorityGame() {
 
       {result ? <>
         <div className="tally">
-          <div>{topic.a}<strong>{result.aCount}人</strong></div>
-          <div>{topic.b}<strong>{result.bCount}人</strong></div>
+          <div className={`tally-choice${choiceClass('a')}`}>{topic.a}<strong>{result.aCount}人</strong></div>
+          <div className={`tally-choice${choiceClass('b')}`}>{topic.b}<strong>{result.bCount}人</strong></div>
         </div>
         <p className="result-text">
           {result.kind === 'tie'
               ? <>同数！飲む人なし（脱落なし）</>
               : result.kind === 'unanimous'
                 ? <>全員同じ！飲む人なし（脱落なし）</>
-                : <>飲む人は<strong>{playerListLabel(memberNames, result.eliminated)}</strong>（少数側・脱落）</>}
+                : <>多数派は<strong>{majoritySide === 'a' ? topic.a : topic.b}</strong>。飲む人は<strong>{playerListLabel(memberNames, result.eliminated)}</strong>（少数側・脱落）</>}
         </p>
       </> : readyToReveal ? (
         <p className="turn-label">全員の回答がそろった</p>
@@ -118,9 +127,6 @@ export default function MinorityGame() {
             結果を見る
           </button>
           <div className="actions-row">
-            {votes.length > 0 && (
-              <button type="button" className="button button-quiet" onClick={() => { sound.cursor(); setVotes((v) => v.slice(0, -1)) }}>1つ戻る</button>
-            )}
             <button type="button" className="button button-quiet" onClick={redrawTopic}>お題を引き直す</button>
           </div>
         </div>}

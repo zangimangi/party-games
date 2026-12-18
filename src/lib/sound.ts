@@ -131,6 +131,11 @@ export const sound = {
     tone(784, 0.08)
     tone(1046, 0.12, 0.08)
   },
+  /** Short ding when a result is shown (popup sound follows 1.5s later). */
+  result() {
+    tone(1046, 0.09, 0, { volume: 0.16 })
+    tone(1568, 0.16, 0.09, { volume: 0.16 })
+  },
   miss() {
     ;[392, 330, 262, 196].forEach((freq, i) => tone(freq, 0.14, i * 0.11, { volume: 0.2, type: 'triangle' }))
   },

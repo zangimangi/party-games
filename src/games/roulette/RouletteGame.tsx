@@ -73,10 +73,9 @@ export default function RouletteGame() {
       setSpinning(false)
       const color = rouletteColorAt(nextRotation)
       setResult(color)
+      sound.result()
       const drinkers = rouletteDrinkers(color, votes)
-      if (drinkers > 0) {
-        schedulePopup(() => { if (color === 'white') sound.miss(); else sound.reveal() })
-      }
+      if (drinkers > 0) schedulePopup(() => sound.miss())
     }, ROULETTE_SPIN_MS)
   }
 
@@ -138,9 +137,6 @@ export default function RouletteGame() {
           <button type="button" className="button button-primary" onClick={startSpin} disabled={!readyToSpin}>
             {spinning ? '回転中…' : 'ルーレットを回す'}
           </button>
-          {votes.length > 0 && !spinning && (
-            <button type="button" className="button button-quiet" onClick={() => { sound.cursor(); setVotes((v) => v.slice(0, -1)) }}>1つ戻る</button>
-          )}
         </div>}
   </GameLayout>
 }

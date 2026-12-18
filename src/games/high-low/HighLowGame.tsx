@@ -13,9 +13,11 @@ import { sound } from '../../lib/sound'
 const randomBase = () => Math.floor(Math.random() * 81) + 10
 const randomNext = () => Math.floor(Math.random() * 100) + 1
 // Slot-style reveal: numbers cycle fast, then slow down and settle.
-// The result is only shown after the number settles.
+// After the number settles it stays emphasized for one extra second
+// before the result (who drinks) is shown.
 const REVEAL_STEPS_MS = [0, 70, 140, 210, 290, 380, 480, 600, 740, 900]
 const REVEAL_SETTLE_MS = 1150
+const SETTLED_WAIT_MS = 1000
 
 export default function HighLowGame() {
   const [playerCount] = usePlayerCount()
@@ -25,6 +27,9 @@ export default function HighLowGame() {
   const [next, setNext] = useState<number | null>(null)
   const [revealing, setRevealing] = useState(false)
   const [slotNumber, setSlotNumber] = useState<number | null>(null)
+  // Settled number shown emphasized during the one-second wait,
+  // before `next` (and therefore the result) is set.
+  const [settled, setSettled] = useState<number | null>(null)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = [] }
   useEffect(() => clearTimers, [])
@@ -35,6 +40,7 @@ export default function HighLowGame() {
     clearTimers()
     setRevealing(false)
     setSlotNumber(null)
+    setSettled(null)
     setBase(randomBase())
     setVotes([])
     setNext(null)
@@ -47,6 +53,7 @@ export default function HighLowGame() {
     clearTimers()
     setRevealing(false)
     setSlotNumber(null)
+    setSettled(null)
     // The revealed number becomes the next base (clamped away from the edges).
     setBase(next === null ? randomBase() : Math.min(90, Math.max(10, next)))
     setVotes([])
@@ -55,7 +62,7 @@ export default function HighLowGame() {
     setRound((value) => value + 1)
   }
 
-  const readyToReveal = votes.length === playerCount && next === null
+  const readyToReveal = votes.length === playerCount && next === null && settled === null
   const result = next === null ? null : judgeHighLow(base, next, votes)
   const highCount = votes.filter((vote) => vote === 'high').length
   const drinkerPlayers = result
@@ -78,10 +85,17 @@ export default function HighLowGame() {
     timers.current.push(setTimeout(() => {
       setSlotNumber(null)
       setRevealing(false)
-      setNext(value)
+      setSettled(value)
       sound.reveal()
-      const judged = judgeHighLow(base, value, votes)
-      if (judged.drinkers > 0) schedulePopup(() => sound.miss())
+      // Hold the settled number emphasized for one second,
+      // then show the result and start the popup delay.
+      timers.current.push(setTimeout(() => {
+        setSettled(null)
+        setNext(value)
+        sound.result()
+        const judged = judgeHighLow(base, value, votes)
+        if (judged.drinkers > 0) schedulePopup(() => sound.miss())
+      }, SETTLED_WAIT_MS))
     }, REVEAL_SETTLE_MS))
   }
 
@@ -89,13 +103,13 @@ export default function HighLowGame() {
     <section className="stage" aria-live="polite">
       <div className="stage-status">
         <span>ROUND {String(round).padStart(2, '0')}</span>
-        <span>{next !== null ? 'RESULT' : revealing ? 'REVEALING' : readyToReveal ? 'READY' : 'HIGH OR LOW?'}</span>
+        <span>{next !== null ? 'RESULT' : revealing || settled !== null ? 'REVEALING' : readyToReveal ? 'READY' : 'HIGH OR LOW?'}</span>
       </div>
       <p className="instruction">次の数字はこの数字より高い？低い？<br />同じ数字なら全員飲む。</p>
-      <div className={`big-number${revealing ? ' is-revealing' : next !== null ? ' is-revealed' : ''}`}>
-        {revealing ? (slotNumber ?? base) : (next ?? base)}
+      <div className={`big-number${revealing ? ' is-revealing' : settled !== null || next !== null ? ' is-revealed' : ''}`}>
+        {revealing ? (slotNumber ?? base) : (settled ?? next ?? base)}
       </div>
-      {(next !== null || revealing) && <p className="instruction">基準は {base}</p>}
+      {(next !== null || revealing || settled !== null) && <p className="instruction">基準は {base}</p>}
 
       {result ? <>
         <div className="tally">
@@ -109,8 +123,8 @@ export default function HighLowGame() {
               ? <>{result.correct === 'high' ? 'HIGH' : 'LOW'} だった。外れた<strong>{playerListLabel(memberNames, drinkerPlayers)}</strong>が飲む！</>
               : <>全員的中！飲む人なし！</>}
         </p>
-      </> : revealing ? (
-        <p className="turn-label">公開中…</p>
+      </> : revealing || settled !== null ? (
+        <p className="turn-label">{revealing ? '公開中…' : ' '}</p>
       ) : readyToReveal ? (
         <p className="turn-label">全員の予想がそろった</p>
       ) : <>
@@ -138,12 +152,9 @@ export default function HighLowGame() {
     {next !== null
       ? <ResetButtonOnGame onClick={nextRound} />
       : <div className="actions">
-          <button type="button" className="button button-primary" onClick={reveal} disabled={!readyToReveal || revealing}>
-            {revealing ? '公開中…' : '次の数字を公開'}
+          <button type="button" className="button button-primary" onClick={reveal} disabled={!readyToReveal || revealing || settled !== null}>
+            {revealing || settled !== null ? '公開中…' : '次の数字を公開'}
           </button>
-          {votes.length > 0 && !revealing && (
-            <button type="button" className="button button-quiet" onClick={() => { sound.cursor(); setVotes((v) => v.slice(0, -1)) }}>1つ戻る</button>
-          )}
         </div>}
   </GameLayout>
 }

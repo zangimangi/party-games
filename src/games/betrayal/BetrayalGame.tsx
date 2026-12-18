@@ -62,7 +62,7 @@ export default function BetrayalGame() {
     timers.current.push(setTimeout(() => {
       setAnnouncing(false)
       setRevealed(true)
-      if (judged.drinkers.length > 0) schedulePopup()
+      if (judged.drinkers.length > 0) schedulePopup(() => sound.miss())
     }, ANNOUNCE_MS))
   }
 
@@ -118,11 +118,6 @@ export default function BetrayalGame() {
           <button type="button" className="button button-primary" onClick={reveal} disabled={!readyToReveal}>
             {announcing ? '発表中…' : '結果を見る'}
           </button>
-          {votes.length > 0 && !announcing && (
-            <div className="actions-row">
-              <button type="button" className="button button-quiet" onClick={() => { sound.cursor(); setVotes((v) => v.slice(0, -1)) }}>1つ戻る</button>
-            </div>
-          )}
         </div>}
   </GameLayout>
 }

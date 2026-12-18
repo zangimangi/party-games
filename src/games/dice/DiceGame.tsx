@@ -85,9 +85,9 @@ export default function DiceGame() {
         setLastRoll({ player: currentPlayer, value })
         const next = remaining - value
         setRemaining(next)
-        if (next < 0) { setResult({ type: 'over', player: currentPlayer }); schedulePopup(() => sound.miss()) }
-        else if (next === 0) { setResult({ type: 'exact', player: currentPlayer }); sound.reveal() }
-        else { setCurrentPlayer(nextPlayer(currentPlayer)); sound.reveal() }
+        if (next < 0) { setResult({ type: 'over', player: currentPlayer }); sound.result(); schedulePopup(() => sound.miss()) }
+        else if (next === 0) { setResult({ type: 'exact', player: currentPlayer }); sound.result() }
+        else { setCurrentPlayer(nextPlayer(currentPlayer)); sound.result() }
       }, SETTLE_MS))
     }, ROLL_MS))
   }
