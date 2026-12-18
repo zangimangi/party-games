@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Original arcade cabinet icon: marquee, CRT screen, joystick and buttons -->
+  <rect width="64" height="64" fill="#101018"/>
+  <!-- cabinet body -->
+  <rect x="12" y="4" width="40" height="56" fill="#1b2a4a" stroke="#000" stroke-width="3"/>
+  <rect x="12" y="4" width="6" height="56" fill="#e83a30"/>
+  <rect x="46" y="4" width="6" height="56" fill="#38e1e1"/>
+  <!-- marquee -->
+  <rect x="18" y="7" width="28" height="9" fill="#f8c832" stroke="#000" stroke-width="2"/>
+  <rect x="21" y="10" width="4" height="4" fill="#e83a30"/>
+  <rect x="28" y="10" width="4" height="4" fill="#101018"/>
+  <rect x="35" y="10" width="4" height="4" fill="#e83a30"/>
+  <rect x="41" y="10" width="3" height="4" fill="#101018"/>
+  <!-- CRT screen -->
+  <rect x="18" y="19" width="28" height="22" fill="#06231b" stroke="#000" stroke-width="3"/>
+  <rect x="20" y="21" width="24" height="3" fill="#38e1e1" opacity="0.35"/>
+  <!-- pixel star on screen -->
+  <g fill="#f8c832">
+    <rect x="30" y="24" width="4" height="4"/>
+    <rect x="26" y="28" width="12" height="4"/>
+    <rect x="28" y="32" width="8" height="3"/>
+    <rect x="26" y="35" width="4" height="4"/>
+    <rect x="34" y="35" width="4" height="4"/>
+  </g>
+  <!-- control panel -->
+  <rect x="16" y="44" width="32" height="10" fill="#14213d" stroke="#000" stroke-width="2"/>
+  <!-- joystick -->
+  <rect x="23" y="49" width="3" height="5" fill="#dfe6f2"/>
+  <circle cx="24.5" cy="47" r="4" fill="#e83a30" stroke="#000" stroke-width="2"/>
+  <!-- buttons -->
+  <circle cx="36" cy="48" r="3.2" fill="#f85898" stroke="#000" stroke-width="2"/>
+  <circle cx="43" cy="51" r="3.2" fill="#38e1e1" stroke="#000" stroke-width="2"/>
+  <!-- base -->
+  <rect x="16" y="56" width="32" height="4" fill="#000"/>
+</svg>

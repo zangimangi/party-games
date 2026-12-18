@@ -1,10 +1,10 @@
 // Pure game rules, kept separate from the screens so they can be checked directly.
 
-export type RouletteColor = 'red' | 'black' | 'green'
+export type RouletteColor = 'red' | 'black' | 'white'
 
-/** 13 sectors: green 0 once, then red/black alternating. Sector 0 is centred on the pointer at rotation 0. */
+/** 13 sectors: white sector once, then red/black alternating. Sector 0 is centred on the pointer at rotation 0. */
 export const ROULETTE_SECTORS: RouletteColor[] = [
-  'green', 'red', 'black', 'red', 'black', 'red', 'black',
+  'white', 'red', 'black', 'red', 'black', 'red', 'black',
   'red', 'black', 'red', 'black', 'red', 'black',
 ]
 export const ROULETTE_SECTOR_DEG = 360 / ROULETTE_SECTORS.length
@@ -25,7 +25,7 @@ export function rouletteColorAt(rotation: number): RouletteColor {
 }
 
 export function rouletteDrinkers(color: RouletteColor, votes: ('red' | 'black')[]): number {
-  if (color === 'green') return votes.length
+  if (color === 'white') return votes.length
   return votes.filter((vote) => vote !== color).length
 }
 

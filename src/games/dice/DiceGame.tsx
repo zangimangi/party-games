@@ -84,8 +84,18 @@ export default function DiceGame() {
       <div className={`remaining-number ${remaining < 0 ? 'is-negative' : remaining === 0 ? 'is-zero' : ''}`}>
         {remaining}<small> / {initialValue}</small>
       </div>
-      <div className="meter" aria-hidden="true">
-        <span style={{ width: `${Math.max(0, Math.min(100, remaining / initialValue * 100))}%` }} />
+      <div
+        className={`meter ${remaining < 0 ? 'is-negative' : remaining === 0 ? 'is-zero' : remaining / initialValue <= 0.25 ? 'is-low' : ''}`}
+        role="meter"
+        aria-label="のこり"
+        aria-valuemin={0}
+        aria-valuemax={initialValue}
+        aria-valuenow={Math.max(0, remaining)}
+      >
+        <span
+          className="meter-fill"
+          style={{ width: `${Math.max(0, Math.min(100, remaining / initialValue * 100))}%` }}
+        />
       </div>
 
       <div className="die" role="img" aria-label={`サイコロ ${die}の目`}>

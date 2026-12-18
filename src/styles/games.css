@@ -66,18 +66,29 @@
 /* Dice */
 .remaining-label { font-family: var(--pixel); font-size: 10px; color: #bfe8d2; letter-spacing: .1em; }
 .remaining-number { font-family: var(--pixel); font-size: clamp(52px, 15vw, 72px); line-height: 1.2; color: #fff; text-shadow: 5px 5px 0 var(--ink); }
-.remaining-number small { font-size: 15px; color: var(--muted); margin-left: 8px; vertical-align: baseline; }
+.remaining-number small { font-size: 16px; color: #dff3e6; margin-left: 10px; vertical-align: baseline; text-shadow: 2px 2px 0 var(--ink); }
 .remaining-number.is-zero { color: var(--gold); }
 .remaining-number.is-negative { color: var(--red); }
 .meter {
-  width: min(100%, 300px); height: 16px; margin: 12px auto 4px;
-  border: 3px solid var(--ink); background: rgba(0, 0, 0, .4);
+  position: relative;
+  width: min(100%, 300px); height: 24px; margin: 14px auto 6px;
+  border: 3px solid var(--ink); background: rgba(0, 0, 0, .55);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .14), 4px 4px 0 rgba(0, 0, 0, .45);
+  overflow: hidden;
 }
-.meter span {
-  display: block; height: 100%; background: var(--gold);
-  background-image: repeating-linear-gradient(90deg, transparent 0 12px, rgba(0, 0, 0, .55) 12px 15px);
-  transition: width .3s steps(6);
+.meter-fill {
+  display: block; height: 100%; width: 100%;
+  background: var(--green);
+  box-shadow: inset 0 5px 0 rgba(255, 255, 255, .35), inset 0 -5px 0 rgba(0, 0, 0, .28);
+  transition: width .3s steps(8);
 }
+.meter::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 13px, rgba(0, 0, 0, .6) 13px 16px);
+}
+.meter.is-low .meter-fill { background: var(--gold); }
+.meter.is-zero .meter-fill { background: var(--gold); }
+.meter.is-negative .meter-fill { background: var(--red); }
 .die {
   width: 148px; height: 148px; margin: 20px auto 6px;
   background: #f8f8f8; border: 5px solid var(--ink);
@@ -99,42 +110,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .countdown { animation: none; }
-  .meter span { transition: none; }
+  .meter-fill { transition: none; }
 }
-
-/* Online casino theme */
-.big-number, .big-kana, .countdown, .tally strong, .remaining-number, .prompt-length strong {
-  font-family: var(--serif); font-weight: 800;
-  text-shadow: 0 4px 18px rgba(0, 0, 0, .8);
-}
-.big-topic { font-family: var(--serif); font-weight: 800; text-shadow: 0 3px 12px rgba(0, 0, 0, .85); }
-.vote-button {
-  border: 1px solid rgba(212, 175, 55, .55); border-radius: 14px;
-  font-family: var(--serif); font-weight: 800;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 -8px 18px rgba(0, 0, 0, .35), 0 10px 24px rgba(0, 0, 0, .55);
-}
-.vote-button:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 4px 12px rgba(0,0,0,.55); }
-.vote-red { background: linear-gradient(180deg, #c1122f, #6e0a1c); }
-.vote-black { background: linear-gradient(180deg, #2a2730, #100e13); }
-.vote-green { background: linear-gradient(180deg, #1d8a58, #0d4a2e); }
-.vote-cyan { background: linear-gradient(180deg, #1f8a7a, #0f4f45); }
-.vote-pink { background: linear-gradient(180deg, #9c3355, #5c1830); }
-.tally > div {
-  border: 1px solid rgba(212, 175, 55, .45); border-radius: 12px;
-  background: rgba(0, 0, 0, .45); box-shadow: inset 0 0 22px rgba(0, 0, 0, .65);
-}
-.die {
-  border: 1px solid #8a7a4a; border-radius: 18px;
-  background: linear-gradient(145deg, #fffdf4, #e9e0c8);
-  box-shadow: inset -10px -12px 22px rgba(120, 95, 40, .28), 0 16px 34px rgba(0, 0, 0, .6);
-}
-.pip { border-radius: 50%; }
-.meter { border: 1px solid rgba(212, 175, 55, .55); border-radius: 999px; overflow: hidden; }
-.meter span { background: linear-gradient(90deg, #a8842a, var(--gold)); background-image: none; transition: width .35s ease; }
 
 .topic-question {
   display: block; margin: 14px 0 4px;
-  font-family: var(--dot); font-size: 13px; font-weight: 700; letter-spacing: .22em;
-  color: #d8c690;
+  font-size: 13px; letter-spacing: .22em; color: #bfe8d2;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, .55);
 }
 .topic-vs { color: var(--gold); font-size: .62em; margin: 0 .18em; letter-spacing: .04em; }

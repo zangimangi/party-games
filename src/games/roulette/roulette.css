@@ -1,4 +1,4 @@
-/* 13 sectors: green 0 + red/black alternating. Sector 0 is centred on the pointer at rotation 0. */
+/* 13 sectors: white sector + red/black alternating. Sector 0 is centred on the pointer at rotation 0. */
 .wheel-scene {
   width: min(64vw, 252px);
   aspect-ratio: 1;
@@ -22,7 +22,7 @@
   border-radius: 50%;
   border: 6px solid var(--gold);
   background: conic-gradient(from -13.846deg,
-    #14603c 0deg 27.692deg,
+    #f8f8f8 0deg 27.692deg,
     #a31621 27.692deg 55.385deg,
     #121014 55.385deg 83.077deg,
     #a31621 83.077deg 110.769deg,
@@ -54,7 +54,7 @@
 }
 .roulette-result { font-size: 34px; line-height: 1.4; color: #fff; text-shadow: 3px 3px 0 var(--ink); }
 .roulette-result.red { color: #ff8a80; }
-.roulette-result.green { color: #7dffb0; }
+.roulette-result.white { color: #fff; text-shadow: 3px 3px 0 var(--ink), 0 0 18px rgba(255,255,255,.65); }
 
 @media (prefers-reduced-motion: reduce) {
   .wheel { transition-duration: .01ms; }

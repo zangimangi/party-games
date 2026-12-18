@@ -18,7 +18,7 @@ import { sound } from '../../lib/sound'
 import './roulette.css'
 
 type Vote = 'red' | 'black'
-const COLOR_LABEL: Record<RouletteColor, string> = { red: '赤', black: '黒', green: '緑' }
+const COLOR_LABEL: Record<RouletteColor, string> = { red: '赤', black: '黒', white: '白' }
 
 export default function RouletteGame() {
   const [playerCount] = usePlayerCount()
@@ -76,7 +76,7 @@ export default function RouletteGame() {
       const drinkers = rouletteDrinkers(color, votes)
       schedulePopup(() => {
         if (drinkers === 0) sound.fanfare()
-        else if (color === 'green') sound.miss()
+        else if (color === 'white') sound.miss()
         else sound.reveal()
       })
     }, ROULETTE_SPIN_MS)
@@ -85,9 +85,9 @@ export default function RouletteGame() {
   const readyToSpin = votes.length === playerCount && !spinning && !result
   const drinkers = result ? rouletteDrinkers(result, votes) : 0
   const drinkerPlayers = result
-    ? votes.flatMap((vote, i) => result === 'green' || vote !== result ? [i + 1] : [])
+    ? votes.flatMap((vote, i) => result === 'white' || vote !== result ? [i + 1] : [])
     : []
-  const status = result ? 'RESULT' : spinning ? 'SPINNING' : readyToSpin ? 'PLACE YOUR BET' : 'VOTE'
+  const status = result ? 'RESULT' : spinning ? 'SPINNING' : readyToSpin ? 'READY' : 'VOTE'
 
   return <GameLayout title="ルーレット" playerCount={playerCount} onReset={resetAll}>
     <section className="stage" aria-live="polite">
@@ -95,19 +95,19 @@ export default function RouletteGame() {
         <span>ROUND {String(round).padStart(2, '0')}</span>
         <span>{status}</span>
       </div>
-      <p className="instruction">赤か黒か予想。外れた人が飲む。<br />緑が出たら全員飲む。</p>
+      <p className="instruction">赤か黒か予想。外れた人が飲む。<br />白が出たら全員飲む。</p>
       <div className="wheel-scene">
         <div className="wheel-pointer" aria-hidden="true">▼</div>
-        <div className="wheel" style={{ transform: `rotate(${rotation}deg)` }} role="img" aria-label="赤・黒・緑のルーレット盤">
-          <div className="wheel-hub" aria-hidden="true">♠</div>
+        <div className="wheel" style={{ transform: `rotate(${rotation}deg)` }} role="img" aria-label="赤・黒・白のルーレット盤">
+          <div className="wheel-hub" aria-hidden="true">★</div>
         </div>
       </div>
 
       {result ? <>
         <div className={`roulette-result ${result}`}>{COLOR_LABEL[result]}</div>
         <p className="result-text">
-          {result === 'green'
-            ? <>緑！<strong>全員{drinkers}人</strong>が飲む！<br /><strong>{playerListLabel(memberNames, drinkerPlayers)}</strong></>
+          {result === 'white'
+            ? <>白！<strong>全員{drinkers}人</strong>が飲む！<br /><strong>{playerListLabel(memberNames, drinkerPlayers)}</strong></>
             : drinkers > 0
               ? <>外れた<strong>{playerListLabel(memberNames, drinkerPlayers)}</strong>が飲む！</>
               : <>全員的中！飲む人なし！</>}
@@ -128,8 +128,8 @@ export default function RouletteGame() {
     {showPopup && result && (
       <DrinkerPopup
         heading={drinkers === 0 ? '飲む人なし' : '飲むのは'}
-        names={drinkers === 0 ? [] : result === 'green' ? ['全員'] : drinkerPlayers.map((player) => playerLabel(memberNames, player))}
-        sub={result === 'green' ? playerListLabel(memberNames, drinkerPlayers) : undefined}
+        names={drinkers === 0 ? [] : result === 'white' ? ['全員'] : drinkerPlayers.map((player) => playerLabel(memberNames, player))}
+        sub={result === 'white' ? playerListLabel(memberNames, drinkerPlayers) : undefined}
         onNext={nextRound}
         onClose={hidePopup}
       />
