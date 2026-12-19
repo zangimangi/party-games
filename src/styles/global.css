@@ -288,6 +288,7 @@ h1, h2, p { margin: 0; }
   font-family: var(--pixel); font-size: 9px; color: #bfe8d2; letter-spacing: .06em;
 }
 .instruction { font-size: 16px; line-height: 1.7; color: #dff3e6; text-shadow: 2px 2px 0 rgba(0, 0, 0, .55); }
+.min-players-note { font-size: 20px; line-height: 1.6; color: var(--gold); text-shadow: 2px 2px 0 var(--ink); border: 3px solid var(--gold); padding: 14px 10px; background: rgba(0, 0, 0, .35); }
 .turn-label { font-size: 20px; color: #fff; text-shadow: 2px 2px 0 var(--ink); }
 .turn-label b { color: var(--gold); font-weight: 400; }
 .result-text { font-size: 22px; line-height: 1.6; color: var(--gold); text-shadow: 2px 2px 0 var(--ink); }

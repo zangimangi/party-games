@@ -6,12 +6,12 @@ import { usePlayerCount } from '../hooks/usePlayerCount'
 type Props = { onOpenGame: (game: string) => void }
 
 const games = [
-  { id: 'roulette', title: 'ルーレット' },
-  { id: 'dice', title: 'サイコロブラックジャック' },
-  { id: 'high-low', title: 'ハイアンドロー' },
-  { id: 'minority', title: 'マジョリティゲーム' },
-  { id: 'hiragana-word', title: 'ひらがなワードゲーム' },
-  { id: 'betrayal', title: '裏切りゲーム' },
+  { id: 'roulette', title: 'ルーレット', minPlayers: 2 },
+  { id: 'dice', title: 'サイコロブラックジャック', minPlayers: 2 },
+  { id: 'high-low', title: 'ハイアンドロー', minPlayers: 2 },
+  { id: 'minority', title: 'マジョリティゲーム', minPlayers: 3 },
+  { id: 'hiragana-word', title: 'ひらがなワードゲーム', minPlayers: 2 },
+  { id: 'betrayal', title: '裏切りゲーム', minPlayers: 3 },
 ]
 
 export default function Home({ onOpenGame }: Props) {
@@ -39,7 +39,7 @@ export default function Home({ onOpenGame }: Props) {
             <span className="game-cursor" aria-hidden="true">▶</span>
             <span className="game-meta">
               <span className="game-name">{game.title}</span>
-              <span className="game-players">2–12人</span>
+              <span className="game-players">{game.minPlayers}–12人</span>
             </span>
             <span className="game-icon" aria-hidden="true"><GameIcon id={game.id} /></span>
           </button>

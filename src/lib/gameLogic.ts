@@ -87,7 +87,7 @@ export type BetrayalResult = {
 export function judgeBetrayal(votes: BetrayalVote[]): BetrayalResult {
   const cooperators = votes.flatMap((vote, i) => vote === 'cooperate' ? [i + 1] : [])
   const betrayers = votes.flatMap((vote, i) => vote === 'betray' ? [i + 1] : [])
-  if (betrayers.length === 0) return { kind: 'all-cooperate', cooperators, betrayers, drinkers: [] }
+  if (betrayers.length === 0) return { kind: 'all-cooperate', cooperators, betrayers, drinkers: cooperators }
   if (betrayers.length === 1) return { kind: 'solo-betray', cooperators, betrayers, drinkers: cooperators }
   return { kind: 'multi-betray', cooperators, betrayers, drinkers: betrayers }
 }

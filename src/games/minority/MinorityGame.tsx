@@ -29,8 +29,9 @@ export default function MinorityGame() {
     hidePopup()
   }, [hidePopup])
 
+  const tooFewPlayers = playerCount < 3
   const result = revealed ? judgeMajority(players, votes) : null
-  const readyToReveal = votes.length === players.length && !revealed
+  const readyToReveal = !tooFewPlayers && votes.length === players.length && !revealed
   const majoritySide = result?.kind === 'decided' ? (result.aCount > result.bCount ? 'a' : 'b') : null
   const choiceClass = (side: 'a' | 'b') =>
     !result ? '' : result.kind === 'tie' ? ' is-even'
@@ -73,7 +74,9 @@ export default function MinorityGame() {
         <span className={`topic-choice${choiceClass('b')}`}>{topic.b}</span>
       </div>
 
-      {result ? <>
+      {tooFewPlayers ? (
+        <p className="min-players-note">3人以上でプレイできます<br />設定で人数を3人以上にしてください</p>
+      ) : result ? <>
         <div className="tally">
           <div className={`tally-choice${choiceClass('a')}`}>{topic.a}<strong>{result.aCount}人</strong></div>
           <div className={`tally-choice${choiceClass('b')}`}>{topic.b}<strong>{result.bCount}人</strong></div>

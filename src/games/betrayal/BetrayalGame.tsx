@@ -49,9 +49,10 @@ export default function BetrayalGame() {
     setRound((value) => value + 1)
   }
 
+  const tooFewPlayers = playerCount < 3
   const judged = judgeBetrayal(votes)
   const result = revealed ? judged : null
-  const readyToReveal = votes.length === playerCount && !revealed && !announcing
+  const readyToReveal = !tooFewPlayers && votes.length === playerCount && !revealed && !announcing
 
   const reveal = () => {
     if (!readyToReveal) return
@@ -72,9 +73,11 @@ export default function BetrayalGame() {
         <span>ROUND {String(round).padStart(2, '0')}</span>
         <span>{revealed ? 'RESULT' : announcing ? 'RESULT' : readyToReveal ? 'READY' : 'VOTE'}</span>
       </div>
-      <p className="instruction">1人だけ裏切れば他の全員が飲む。2人以上は裏切り者が飲む。<br />全員協力なら飲む人なし。</p>
+      <p className="instruction">1人だけ裏切れば他の全員が飲む。2人以上は裏切り者が飲む。<br />全員協力なら全員が飲む。</p>
 
-      {announcing ? (
+      {tooFewPlayers ? (
+        <p className="min-players-note">3人以上でプレイできます<br />設定で人数を3人以上にしてください</p>
+      ) : announcing ? (
         <div className={`betrayal-announce is-${judged.kind}`}>{ANNOUNCE_TEXT[judged.kind]}</div>
       ) : result ? <>
         <div className="tally">
@@ -83,7 +86,7 @@ export default function BetrayalGame() {
         </div>
         <p className="result-text">
           {result.kind === 'all-cooperate'
-            ? <>全員協力！飲む人なし！</>
+            ? <>全員協力！<br /><strong>{playerListLabel(memberNames, result.drinkers)}</strong>全員が飲む！</>
             : result.kind === 'solo-betray'
               ? <><strong>{playerLabel(memberNames, result.betrayers[0])}</strong>だけ裏切り！<br /><strong>{playerListLabel(memberNames, result.drinkers)}</strong>が飲む！</>
               : <>裏切り{result.betrayers.length}人！<br /><strong>{playerListLabel(memberNames, result.drinkers)}</strong>が飲む！</>}
