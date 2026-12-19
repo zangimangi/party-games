@@ -110,7 +110,7 @@ export default function BetrayalGame() {
     {showPopup && result && result.drinkers.length > 0 && (
       <DrinkerPopup
         heading="飲むのは"
-        names={result.drinkers.map((player) => playerLabel(memberNames, player))}
+        names={result.drinkers.length >= playerCount ? ['全員'] : result.drinkers.map((player) => playerLabel(memberNames, player))}
         onNext={nextRound}
         onClose={hidePopup}
       />

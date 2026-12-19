@@ -125,8 +125,7 @@ export default function RouletteGame() {
     {showPopup && result && drinkers > 0 && (
       <DrinkerPopup
         heading="飲むのは"
-        names={result === 'white' ? ['全員'] : drinkerPlayers.map((player) => playerLabel(memberNames, player))}
-        sub={result === 'white' ? playerListLabel(memberNames, drinkerPlayers) : undefined}
+        names={drinkerPlayers.length >= playerCount ? ['全員'] : drinkerPlayers.map((player) => playerLabel(memberNames, player))}
         onNext={nextRound}
         onClose={hidePopup}
       />

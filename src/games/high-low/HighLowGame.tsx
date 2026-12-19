@@ -143,8 +143,7 @@ export default function HighLowGame() {
     {showPopup && result && result.drinkers > 0 && (
       <DrinkerPopup
         heading="飲むのは"
-        names={result.kind === 'same' ? ['全員'] : drinkerPlayers.map((player) => playerLabel(memberNames, player))}
-        sub={result.kind === 'same' ? playerListLabel(memberNames, drinkerPlayers) : undefined}
+        names={result.kind === 'same' || drinkerPlayers.length >= playerCount ? ['全員'] : drinkerPlayers.map((player) => playerLabel(memberNames, player))}
         onNext={nextRound}
         onClose={hidePopup}
       />
