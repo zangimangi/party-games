@@ -268,3 +268,69 @@
 @media (prefers-reduced-motion: reduce) {
   .sanrentan-answer-row { animation: none; }
 }
+
+/* ITO: face-down number card, tapped to deal the next number. */
+.ito-card {
+  appearance: none; font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  width: 148px; height: 148px; margin: 10px auto 2px;
+  background: var(--cyan); border: 5px solid var(--ink);
+  box-shadow: inset -10px -10px 0 rgba(0, 0, 0, .22), inset 10px 10px 0 rgba(255, 255, 255, .3), 8px 8px 0 rgba(0, 0, 0, .45);
+  display: grid; place-items: center;
+}
+.ito-card:active { transform: translate(3px, 3px); box-shadow: inset -10px -10px 0 rgba(0, 0, 0, .22), inset 10px 10px 0 rgba(255, 255, 255, .3), 5px 5px 0 rgba(0, 0, 0, .45); }
+.ito-card-mark {
+  font-family: var(--pixel);
+  font-size: 72px; line-height: 1; color: #fff;
+  text-shadow: 5px 5px 0 var(--ink);
+}
+.ito-card-owner {
+  font-size: 17px; color: #fff;
+  text-shadow: 2px 2px 0 var(--ink);
+  overflow-wrap: anywhere; max-width: 100%; padding: 0 8px;
+}
+
+/* ITO arrange phase: face-down cards labelled with their owner. */
+.ito-arrange { display: flex; flex-direction: column; gap: 10px; width: min(100%, 340px); margin-top: 18px; }
+.ito-row { display: flex; align-items: center; gap: 10px; }
+.ito-position {
+  flex: none; width: 28px; text-align: center;
+  font-family: var(--pixel); font-size: 16px; color: var(--gold);
+  text-shadow: 2px 2px 0 var(--ink);
+}
+.ito-mini-card {
+  appearance: none; font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  flex: 1; min-height: 62px; padding: 8px 10px;
+  display: flex; align-items: center; gap: 12px;
+  background: var(--cyan); color: #fff;
+  border: 4px solid var(--ink);
+  box-shadow: inset -5px -5px 0 rgba(0, 0, 0, .22), inset 5px 5px 0 rgba(255, 255, 255, .3), 4px 4px 0 rgba(0, 0, 0, .45);
+  overflow-wrap: anywhere; text-align: left;
+}
+.ito-mini-card.is-selected { background: var(--gold); color: var(--ink); transform: translateY(-3px); }
+.ito-mini-card.is-open { background: #f8f8f8; color: var(--ink); cursor: default; }
+.ito-mini-card.is-off { background: var(--pink); color: #fff; }
+.ito-mini-mark { font-family: var(--pixel); font-size: 26px; line-height: 1; text-shadow: 3px 3px 0 var(--ink); }
+.ito-mini-number { font-family: var(--pixel); font-size: 26px; line-height: 1; min-width: 52px; }
+.ito-mini-owner { font-size: 17px; text-shadow: 2px 2px 0 rgba(0, 0, 0, .45); }
+.ito-mini-card.is-open .ito-mini-owner, .ito-mini-card.is-selected .ito-mini-owner { text-shadow: none; }
+.ito-move { flex: none; display: flex; flex-direction: column; gap: 6px; }
+.ito-move-button {
+  appearance: none; font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  width: 44px; height: 30px;
+  display: grid; place-items: center;
+  background: rgba(0, 0, 0, .32); color: #fff; font-size: 14px;
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .14);
+}
+.ito-move-button:disabled { opacity: .3; cursor: default; }
+.ito-move-button:not(:disabled):active { transform: translateY(2px); }
+.ito-number { margin: 10px auto 2px; min-height: 148px; display: grid; place-items: center; }
+
+@media (max-width: 420px) {
+  .ito-card { width: 132px; height: 132px; }
+  .ito-card-mark { font-size: 62px; }
+  .ito-number { min-height: 132px; }
+}

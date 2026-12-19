@@ -155,6 +155,16 @@ export const HIRAGANA = [
 ]
 const LENGTH_WEIGHTS = [3, 3, 4, 4, 4, 5, 5, 6]
 
+/** ITO: deal `count` unique numbers from 1..100 (Fisher-Yates shuffle). */
+export function drawItoNumbers(count: number, random: () => number = Math.random): number[] {
+  const pool = Array.from({ length: 100 }, (_, i) => i + 1)
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  return pool.slice(0, Math.max(0, Math.min(100, count)))
+}
+
 export function pickHiraganaPrompt(random: () => number = Math.random): { hiragana: string; length: number } {
   return {
     hiragana: HIRAGANA[Math.floor(random() * HIRAGANA.length)],

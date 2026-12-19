@@ -7,6 +7,7 @@ import RouletteGame from './games/roulette/RouletteGame'
 import HiraganaWordGame from './games/hiragana-word/HiraganaWordGame'
 import BetrayalGame from './games/betrayal/BetrayalGame'
 import SanrentanGame from './games/sanrentan/SanrentanGame'
+import ItoNumberGame from './games/ito-number/ItoNumberGame'
 import Settings from './pages/Settings'
 import { unlockAudio } from './lib/sound'
 
@@ -34,6 +35,7 @@ export default function App() {
   if (route === 'hiragana-word') return <HiraganaWordGame />
   if (route === 'betrayal') return <BetrayalGame />
   if (route === 'sanrentan') return <SanrentanGame />
+  if (route === 'ito') return <ItoNumberGame />
   if (route === 'settings') return <Settings />
   return <Home onOpenGame={(game) => { window.location.hash = `/${game}` }} />
 }

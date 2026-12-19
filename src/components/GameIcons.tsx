@@ -111,6 +111,18 @@ function SanrentanIcon() {
   )
 }
 
+function ItoIcon() {
+  // Number card: a dealt card showing 100 (numbers run 1-100).
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="12" y="6" width="32" height="24" fill={PINK} stroke={INK} strokeWidth="2.5" transform="rotate(8 28 18)" />
+      <rect x="5" y="14" width="34" height="27" fill={WHITE} stroke={INK} strokeWidth="3" />
+      <rect x="5" y="35" width="34" height="6" fill="#cfd2dc" />
+      <text x="22" y="32" textAnchor="middle" fontSize="11" fill={INK} fontFamily="'Press Start 2P', monospace">100</text>
+    </svg>
+  )
+}
+
 const ICONS: Record<string, () => ReactElement> = {
   roulette: RouletteIcon,
   dice: DiceIcon,
@@ -119,6 +131,7 @@ const ICONS: Record<string, () => ReactElement> = {
   'hiragana-word': HiraganaIcon,
   betrayal: BetrayalIcon,
   sanrentan: SanrentanIcon,
+  ito: ItoIcon,
 }
 
 export default function GameIcon({ id }: { id: string }) {
