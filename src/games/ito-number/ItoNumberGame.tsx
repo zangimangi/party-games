@@ -128,7 +128,7 @@ export default function ItoNumberGame() {
     <section className="stage" aria-live="polite">
       <div className="stage-status">
         <span>ROUND {String(round).padStart(2, '0')}</span>
-        <span>{phase === 'arrange' ? 'ARRANGE' : phase === 'open' ? 'OPEN' : `${index + 1} / ${playerCount}人目`}</span>
+        <span>{phase === 'arrange' ? 'ARRANGE' : phase === 'open' ? 'OPEN' : `${index + 1} / ${playerCount}人`}</span>
       </div>
       <p className="instruction">1〜100の数字を1人1つ受け取ろう。<br />自分の数字は他の人に見せないでね。</p>
 
