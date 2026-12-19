@@ -32,6 +32,7 @@ export default function ItoNumberGame() {
   const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = [] }
   useEffect(() => clearTimers, [])
 
+  const tooFewPlayers = playerCount < 3
   const currentPlayer = dealOrder[index] ?? index + 1
   const currentNumber = deck[index]
   /** Number dealt to a player: the deck is dealt in the shuffled deal order. */
@@ -132,6 +133,10 @@ export default function ItoNumberGame() {
       </div>
       <p className="instruction">1〜100の数字を1人1つ受け取ろう。<br />自分の数字は他の人に見せないでね。</p>
 
+      {tooFewPlayers ? (
+        <p className="min-players-note">3人以上でプレイできます<br />設定で人数を3人以上にしてください</p>
+      ) : <>
+
       {phase === 'handover' && <>
         <p className="turn-label"><b>{playerLabel(memberNames, currentPlayer)}</b>の番</p>
         <button type="button" className="ito-card" onClick={reveal} aria-label="タップで数字を出す">
@@ -186,9 +191,11 @@ export default function ItoNumberGame() {
           ? <p className="player-list">カードを2つタップすると入れ替え。▲▼でも動かせるよ。</p>
           : <p className="result-text">{isAscending ? '小さい順に並べられた！' : '小さい順になっていない…'}</p>}
       </>}
+
+      </>}
     </section>
 
-    {phase === 'shown'
+    {!tooFewPlayers && (phase === 'shown'
       ? <div className="actions">
           <button type="button" className="button button-primary" onClick={hideAndNext}>
             {isLast ? '隠して並べ替えへ' : '隠して次の人へ'}
@@ -209,6 +216,6 @@ export default function ItoNumberGame() {
             ? <div className="actions">
                 <button type="button" className="button button-primary" disabled>抽選中…</button>
               </div>
-            : null}
+            : null)}
   </GameLayout>
 }

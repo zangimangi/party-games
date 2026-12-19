@@ -13,7 +13,7 @@ const games = [
   { id: 'hiragana-word', title: 'ひらがなワードゲーム', minPlayers: 2 },
   { id: 'betrayal', title: '裏切りゲーム', minPlayers: 3 },
   { id: 'sanrentan', title: 'サンレンタン', minPlayers: 2 },
-  { id: 'ito', title: 'ITO', minPlayers: 2 },
+  { id: 'ito', title: 'ITO', minPlayers: 3 },
 ]
 
 export default function Home({ onOpenGame }: Props) {
