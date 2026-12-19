@@ -215,3 +215,56 @@
 @media (prefers-reduced-motion: reduce) {
   .topic-choice.is-majority { animation: none; }
 }
+
+/* Sanrentan: rank picker, answer reveal and per-guesser results */
+.sanrentan-question { margin-top: 10px; font-size: clamp(23px, 6.6vw, 32px); }
+.rank-choices {
+  display: flex; flex-direction: column; gap: 8px;
+  width: min(100%, 360px); margin-top: 16px;
+}
+.rank-choice {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 48px; padding: 8px 12px; text-align: left;
+  border: 3px solid var(--ink); background: rgba(0, 0, 0, .32); color: #fff;
+  font-size: 17px; line-height: 1.3;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .12);
+  overflow-wrap: anywhere;
+}
+.rank-choice:active { transform: translate(2px, 2px); }
+.rank-choice.is-picked {
+  border-color: var(--gold); background: rgba(248, 200, 50, .22);
+  box-shadow: inset 0 0 0 2px rgba(248, 200, 50, .5);
+}
+.rank-letter {
+  flex: none; width: 26px; height: 26px;
+  display: grid; place-items: center;
+  background: var(--panel); border: 2px solid var(--ink);
+  font-family: var(--pixel); font-size: 11px; color: var(--cyan);
+}
+.rank-choice-text { flex: 1; min-width: 0; }
+.rank-badge {
+  flex: none; padding: 3px 8px;
+  background: var(--gold); color: var(--ink);
+  border: 2px solid var(--ink); font-size: 14px;
+}
+.sanrentan-answer { display: flex; flex-direction: column; gap: 8px; width: min(100%, 360px); margin-top: 16px; }
+.sanrentan-answer-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; text-align: left;
+  border: 3px solid var(--gold); background: rgba(0, 0, 0, .4); color: #fff;
+  font-size: 19px; overflow-wrap: anywhere;
+  animation: majority-pop .6s steps(1) both;
+}
+.sanrentan-answer-row.is-static { animation: none; }
+.rank-badge-static {
+  flex: none; padding: 3px 8px;
+  background: var(--gold); color: var(--ink);
+  border: 2px solid var(--ink); font-size: 14px;
+}
+.sanrentan-results { margin-top: 14px; width: min(100%, 380px); }
+.sanrentan-results .player-list { margin-top: 6px; text-align: left; overflow-wrap: anywhere; }
+.hit-label { color: var(--gold); }
+.miss-label { color: var(--pink); }
+@media (prefers-reduced-motion: reduce) {
+  .sanrentan-answer-row { animation: none; }
+}

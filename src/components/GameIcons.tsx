@@ -96,6 +96,21 @@ function BetrayalIcon() {
   )
 }
 
+function SanrentanIcon() {
+  // Podium with 1st / 2nd / 3rd places.
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="18" y="18" width="12" height="24" fill={GOLD} stroke={INK} strokeWidth="2.5" />
+      <rect x="4" y="26" width="14" height="16" fill={CYAN} stroke={INK} strokeWidth="2.5" />
+      <rect x="30" y="32" width="14" height="10" fill={PINK} stroke={INK} strokeWidth="2.5" />
+      <text x="24" y="35" textAnchor="middle" fontSize="13" fill={INK} fontFamily="'Press Start 2P', monospace">1</text>
+      <text x="11" y="40" textAnchor="middle" fontSize="11" fill={INK} fontFamily="'Press Start 2P', monospace">2</text>
+      <text x="37" y="41" textAnchor="middle" fontSize="9" fill={INK} fontFamily="'Press Start 2P', monospace">3</text>
+      <polygon points="24,2 26,8 32,8 27,12 29,18 24,14 19,18 21,12 16,8 22,8" fill={GOLD} stroke={INK} strokeWidth="1.5" />
+    </svg>
+  )
+}
+
 const ICONS: Record<string, () => ReactElement> = {
   roulette: RouletteIcon,
   dice: DiceIcon,
@@ -103,6 +118,7 @@ const ICONS: Record<string, () => ReactElement> = {
   minority: MajorityIcon,
   'hiragana-word': HiraganaIcon,
   betrayal: BetrayalIcon,
+  sanrentan: SanrentanIcon,
 }
 
 export default function GameIcon({ id }: { id: string }) {

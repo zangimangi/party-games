@@ -92,6 +92,54 @@ export function judgeBetrayal(votes: BetrayalVote[]): BetrayalResult {
   return { kind: 'multi-betray', cooperators, betrayers, drinkers: betrayers }
 }
 
+export type SanrentanKind = 'sanrentan' | 'sanrenpuku' | 'nirentan' | 'pukpuku' | 'tan'
+
+export const SANRENTAN_LABELS: Record<SanrentanKind, string> = {
+  sanrentan: 'サンレンタン',
+  sanrenpuku: 'サンレンプク',
+  nirentan: 'ニレンタン',
+  pukpuku: 'プクプク',
+  tan: 'タン',
+}
+
+/**
+ * Sanrentan hit check. `answer` and `guess` are ranked choice indexes
+ * ([1st, 2nd, 3rd]). Returns the highest matching kind, or null on a miss.
+ * Priority: sanrentan > sanrenpuku > nirentan > pukpuku > tan.
+ */
+export function judgeSanrentan(answer: number[], guess: number[]): SanrentanKind | null {
+  if (answer.length !== 3 || guess.length !== 3) return null
+  if (answer.every((choice, i) => guess[i] === choice)) return 'sanrentan'
+  const overlap = guess.filter((choice) => answer.includes(choice)).length
+  if (overlap === 3) return 'sanrenpuku'
+  if (guess[0] === answer[0] && guess[1] === answer[1]) return 'nirentan'
+  if (overlap === 2) return 'pukpuku'
+  if (guess[0] === answer[0]) return 'tan'
+  return null
+}
+
+export type SanrentanGuess = { player: number; picks: number[] }
+export type SanrentanRoundResult = {
+  results: { player: number; kind: SanrentanKind | null }[]
+  /** True when at least one guesser hit any kind. */
+  anyHit: boolean
+  /** Guessers who missed, plus the questioner when anyone hit. */
+  drinkers: number[]
+}
+
+/**
+ * Round result for this app's drinking rule: guessers who hit nothing
+ * drink, and if even one guesser hit, the questioner drinks too. The
+ * questioner only stays safe when every guesser missed.
+ */
+export function judgeSanrentanRound(answer: number[], guesses: SanrentanGuess[], questioner: number): SanrentanRoundResult {
+  const results = guesses.map((guess) => ({ player: guess.player, kind: judgeSanrentan(answer, guess.picks) }))
+  const anyHit = results.some((result) => result.kind !== null)
+  const drinkers = results.filter((result) => result.kind === null).map((result) => result.player)
+  if (anyHit) drinkers.push(questioner)
+  return { results, anyHit, drinkers }
+}
+
 // Easy-to-answer kana only: no ゔ・ぢ・づ・ん・を.
 export const HIRAGANA = [
   'あ', 'い', 'う', 'え', 'お',
