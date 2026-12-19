@@ -5,6 +5,7 @@ import ResetButtonOnGame from '../../components/ResetButtonOnGame'
 import { useDelayedPopup } from '../../hooks/useDelayedPopup'
 import { useMemberNames } from '../../hooks/useMemberNames'
 import { usePlayerCount } from '../../hooks/usePlayerCount'
+import { usePlayerOrder } from '../../hooks/usePlayerOrder'
 import {
   ROULETTE_SECTORS,
   ROULETTE_SPIN_MS,
@@ -23,6 +24,7 @@ const COLOR_LABEL: Record<RouletteColor, string> = { red: '赤', black: '黒', w
 export default function RouletteGame() {
   const [playerCount] = usePlayerCount()
   const [memberNames] = useMemberNames()
+  const order = usePlayerOrder(playerCount)
   const [votes, setVotes] = useState<Vote[]>([])
   const [spinning, setSpinning] = useState(false)
   const [result, setResult] = useState<RouletteColor | null>(null)
@@ -82,7 +84,7 @@ export default function RouletteGame() {
   const readyToSpin = votes.length === playerCount && !spinning && !result
   const drinkers = result ? rouletteDrinkers(result, votes) : 0
   const drinkerPlayers = result
-    ? votes.flatMap((vote, i) => result === 'white' || vote !== result ? [i + 1] : [])
+    ? votes.flatMap((vote, i) => result === 'white' || vote !== result ? [order[i]] : [])
     : []
   const status = result ? 'RESULT' : spinning ? 'SPINNING' : readyToSpin ? 'READY' : 'VOTE'
 
@@ -114,7 +116,7 @@ export default function RouletteGame() {
       ) : readyToSpin ? (
         <p className="turn-label">全員の予想がそろった</p>
       ) : <>
-        <p className="turn-label"><b>{playerLabel(memberNames, votes.length + 1)}</b>の予想</p>
+        <p className="turn-label"><b>{playerLabel(memberNames, order[votes.length])}</b>の予想</p>
         <div className="vote-buttons">
           <button type="button" className="vote-button vote-red" onClick={() => { sound.vote(); setVotes((v) => [...v, 'red']) }}>赤</button>
           <button type="button" className="vote-button vote-black" onClick={() => { sound.vote(); setVotes((v) => [...v, 'black']) }}>黒</button>

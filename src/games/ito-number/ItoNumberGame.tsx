@@ -3,6 +3,7 @@ import GameLayout from '../../components/GameLayout'
 import ResetButtonOnGame from '../../components/ResetButtonOnGame'
 import { useMemberNames } from '../../hooks/useMemberNames'
 import { usePlayerCount } from '../../hooks/usePlayerCount'
+import { usePlayerOrder } from '../../hooks/usePlayerOrder'
 import { drawItoNumbers } from '../../lib/gameLogic'
 import { playerLabel } from '../../lib/members'
 import { sound } from '../../lib/sound'
@@ -18,6 +19,7 @@ type Phase = 'handover' | 'revealing' | 'shown' | 'arrange' | 'open'
 export default function ItoNumberGame() {
   const [playerCount] = usePlayerCount()
   const [memberNames] = useMemberNames()
+  const dealOrder = usePlayerOrder(playerCount)
   const [round, setRound] = useState(1)
   const [deck, setDeck] = useState<number[]>(() => drawItoNumbers(playerCount))
   const [index, setIndex] = useState(0)
@@ -30,8 +32,10 @@ export default function ItoNumberGame() {
   const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = [] }
   useEffect(() => clearTimers, [])
 
-  const currentPlayer = index + 1
+  const currentPlayer = dealOrder[index] ?? index + 1
   const currentNumber = deck[index]
+  /** Number dealt to a player: the deck is dealt in the shuffled deal order. */
+  const numberOf = (player: number) => deck[dealOrder.indexOf(player)]
   const isLast = index >= playerCount - 1
 
   const startRound = useCallback((nextRound: number) => {
@@ -72,7 +76,7 @@ export default function ItoNumberGame() {
     if (isLast) {
       // Dealing is done: cards go face-down, each labelled with its owner,
       // in the order they were dealt. Numbers stay hidden until opened.
-      setOrder(Array.from({ length: playerCount }, (_, i) => i + 1))
+      setOrder([...dealOrder])
       setSelected(null)
       setPhase('arrange')
     } else {
@@ -117,14 +121,14 @@ export default function ItoNumberGame() {
     else sound.miss()
   }
 
-  const arrangedNumbers = order.map((player) => deck[player - 1])
+  const arrangedNumbers = order.map((player) => numberOf(player))
   const isAscending = arrangedNumbers.every((value, i) => i === 0 || value > arrangedNumbers[i - 1])
 
   return <GameLayout title="ITO" playerCount={playerCount} onReset={resetAll}>
     <section className="stage" aria-live="polite">
       <div className="stage-status">
         <span>ROUND {String(round).padStart(2, '0')}</span>
-        <span>{phase === 'arrange' ? 'ARRANGE' : phase === 'open' ? 'OPEN' : `${currentPlayer} / ${playerCount}人目`}</span>
+        <span>{phase === 'arrange' ? 'ARRANGE' : phase === 'open' ? 'OPEN' : `${index + 1} / ${playerCount}人目`}</span>
       </div>
       <p className="instruction">1〜100の数字を1人1つ受け取ろう。<br />自分の数字は他の人に見せないでね。</p>
 
@@ -171,7 +175,7 @@ export default function ItoNumberGame() {
                 </span>
               </> : (
                 <div className={`ito-mini-card is-open${position > 0 && arrangedNumbers[position] < arrangedNumbers[position - 1] ? ' is-off' : ''}`}>
-                  <span className="ito-mini-number">{deck[player - 1]}</span>
+                  <span className="ito-mini-number">{numberOf(player)}</span>
                   <span className="ito-mini-owner">{playerLabel(memberNames, player)}</span>
                 </div>
               )}

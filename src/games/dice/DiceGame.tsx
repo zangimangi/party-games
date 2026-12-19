@@ -5,6 +5,7 @@ import ResetButtonOnGame from '../../components/ResetButtonOnGame'
 import { useDelayedPopup } from '../../hooks/useDelayedPopup'
 import { useMemberNames } from '../../hooks/useMemberNames'
 import { usePlayerCount } from '../../hooks/usePlayerCount'
+import { usePlayerOrder } from '../../hooks/usePlayerOrder'
 import { diceInitial } from '../../lib/gameLogic'
 import { playerLabel } from '../../lib/members'
 import { sound } from '../../lib/sound'
@@ -22,8 +23,10 @@ const PIPS: Record<number, number[]> = {
 export default function DiceGame() {
   const [playerCount] = usePlayerCount()
   const [memberNames] = useMemberNames()
+  const order = usePlayerOrder(playerCount)
   const [remaining, setRemaining] = useState(() => diceInitial(playerCount))
-  const [currentPlayer, setCurrentPlayer] = useState(1)
+  const [turnIndex, setTurnIndex] = useState(0)
+  const currentPlayer = order[turnIndex] ?? 1
   const [die, setDie] = useState(5)
   const [rolling, setRolling] = useState(false)
   const [settling, setSettling] = useState(false)
@@ -46,7 +49,7 @@ export default function DiceGame() {
     setRolling(false)
     setSettling(false)
     setRemaining(diceInitial(count))
-    setCurrentPlayer(1)
+    setTurnIndex(0)
     setDie(5)
     setResult(null)
     setLastRoll(null)
@@ -54,7 +57,7 @@ export default function DiceGame() {
   }, [hidePopup])
 
 
-  const nextPlayer = (player: number) => player % playerCount + 1
+  const nextTurn = () => setTurnIndex((index) => (index + 1) % playerCount)
 
   const roll = () => {
     if (busyRef.current || result) return
@@ -87,7 +90,7 @@ export default function DiceGame() {
         setRemaining(next)
         if (next < 0) { setResult({ type: 'over', player: currentPlayer }); sound.result(); schedulePopup(() => sound.miss()) }
         else if (next === 0) { setResult({ type: 'exact', player: currentPlayer }); sound.result() }
-        else { setCurrentPlayer(nextPlayer(currentPlayer)); sound.result() }
+        else { nextTurn(); sound.result() }
       }, SETTLE_MS))
     }, ROLL_MS))
   }

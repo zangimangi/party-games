@@ -5,6 +5,7 @@ import ResetButtonOnGame from '../../components/ResetButtonOnGame'
 import { useDelayedPopup } from '../../hooks/useDelayedPopup'
 import { useMemberNames } from '../../hooks/useMemberNames'
 import { usePlayerCount } from '../../hooks/usePlayerCount'
+import { usePlayerOrder } from '../../hooks/usePlayerOrder'
 import { judgeBetrayal, type BetrayalVote } from '../../lib/gameLogic'
 import { playerLabel, playerListLabel } from '../../lib/members'
 import { sound } from '../../lib/sound'
@@ -21,6 +22,7 @@ const ANNOUNCE_TEXT = {
 export default function BetrayalGame() {
   const [playerCount] = usePlayerCount()
   const [memberNames] = useMemberNames()
+  const order = usePlayerOrder(playerCount)
   const [votes, setVotes] = useState<BetrayalVote[]>([])
   const [revealed, setRevealed] = useState(false)
   const [announcing, setAnnouncing] = useState(false)
@@ -50,7 +52,7 @@ export default function BetrayalGame() {
   }
 
   const tooFewPlayers = playerCount < 3
-  const judged = judgeBetrayal(votes)
+  const judged = judgeBetrayal(order, votes)
   const result = revealed ? judged : null
   const readyToReveal = !tooFewPlayers && votes.length === playerCount && !revealed && !announcing
 
@@ -95,7 +97,7 @@ export default function BetrayalGame() {
       </> : readyToReveal ? (
         <p className="turn-label">全員の投票がそろった</p>
       ) : <>
-        <p className="turn-label"><b>{playerLabel(memberNames, votes.length + 1)}</b>の投票</p>
+        <p className="turn-label"><b>{playerLabel(memberNames, order[votes.length])}</b>の投票</p>
         <div className="vote-buttons">
           <button type="button" className="vote-button vote-green" onClick={() => { sound.vote(); setVotes((v) => [...v, 'cooperate']) }}>
             協力<span className="vote-sub">COOP</span>

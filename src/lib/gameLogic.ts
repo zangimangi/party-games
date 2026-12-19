@@ -1,5 +1,15 @@
 // Pure game rules, kept separate from the screens so they can be checked directly.
 
+/** Fisher-Yates shuffle of the 1-based player numbers [1..count]. */
+export function shufflePlayers(count: number, random: () => number = Math.random): number[] {
+  const players = Array.from({ length: Math.max(0, count) }, (_, i) => i + 1)
+  for (let i = players.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[players[i], players[j]] = [players[j], players[i]]
+  }
+  return players
+}
+
 export type RouletteColor = 'red' | 'black' | 'white'
 
 /** 13 sectors: white sector once, then red/black alternating. Sector 0 is centred on the pointer at rotation 0. */
@@ -83,10 +93,10 @@ export type BetrayalResult = {
   drinkers: number[]
 }
 
-/** Player numbers are 1-based, in vote order. */
-export function judgeBetrayal(votes: BetrayalVote[]): BetrayalResult {
-  const cooperators = votes.flatMap((vote, i) => vote === 'cooperate' ? [i + 1] : [])
-  const betrayers = votes.flatMap((vote, i) => vote === 'betray' ? [i + 1] : [])
+/** `players` holds 1-based player numbers in turn order, `votes` aligns with it. */
+export function judgeBetrayal(players: number[], votes: BetrayalVote[]): BetrayalResult {
+  const cooperators = votes.flatMap((vote, i) => vote === 'cooperate' ? [players[i]] : [])
+  const betrayers = votes.flatMap((vote, i) => vote === 'betray' ? [players[i]] : [])
   if (betrayers.length === 0) return { kind: 'all-cooperate', cooperators, betrayers, drinkers: cooperators }
   if (betrayers.length === 1) return { kind: 'solo-betray', cooperators, betrayers, drinkers: cooperators }
   return { kind: 'multi-betray', cooperators, betrayers, drinkers: betrayers }

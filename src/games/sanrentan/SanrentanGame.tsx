@@ -5,6 +5,7 @@ import ResetButtonOnGame from '../../components/ResetButtonOnGame'
 import { useDelayedPopup } from '../../hooks/useDelayedPopup'
 import { useMemberNames } from '../../hooks/useMemberNames'
 import { usePlayerCount } from '../../hooks/usePlayerCount'
+import { usePlayerOrder } from '../../hooks/usePlayerOrder'
 import { SANRENTAN_LABELS, judgeSanrentanRound, type SanrentanGuess } from '../../lib/gameLogic'
 import { playerLabel, playerListLabel } from '../../lib/members'
 import { sound } from '../../lib/sound'
@@ -49,7 +50,7 @@ function RankPicker({ picks, onChange, choices }: {
 export default function SanrentanGame() {
   const [playerCount] = usePlayerCount()
   const [memberNames] = useMemberNames()
-  const players = Array.from({ length: playerCount }, (_, i) => i + 1)
+  const players = usePlayerOrder(playerCount)
   const [round, setRound] = useState(1)
   const questioner = players[(round - 1) % playerCount]
   const guessers = players.filter((player) => player !== questioner)

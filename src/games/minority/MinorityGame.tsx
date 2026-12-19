@@ -5,6 +5,7 @@ import ResetButtonOnGame from '../../components/ResetButtonOnGame'
 import { useDelayedPopup } from '../../hooks/useDelayedPopup'
 import { useMemberNames } from '../../hooks/useMemberNames'
 import { usePlayerCount } from '../../hooks/usePlayerCount'
+import { usePlayerOrder } from '../../hooks/usePlayerOrder'
 import { judgeMajority, type MajorityVote } from '../../lib/gameLogic'
 import { playerLabel, playerListLabel } from '../../lib/members'
 import { sound } from '../../lib/sound'
@@ -13,7 +14,7 @@ import { drawMinorityTopic } from './topics'
 export default function MinorityGame() {
   const [playerCount] = usePlayerCount()
   const [memberNames] = useMemberNames()
-  const players = Array.from({ length: playerCount }, (_, i) => i + 1)
+  const players = usePlayerOrder(playerCount)
   const [topicState, setTopicState] = useState(() => drawMinorityTopic([]))
   const [votes, setVotes] = useState<MajorityVote[]>([])
   const [revealed, setRevealed] = useState(false)

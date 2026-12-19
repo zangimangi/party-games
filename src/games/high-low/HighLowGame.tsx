@@ -5,6 +5,7 @@ import ResetButtonOnGame from '../../components/ResetButtonOnGame'
 import { useDelayedPopup } from '../../hooks/useDelayedPopup'
 import { useMemberNames } from '../../hooks/useMemberNames'
 import { usePlayerCount } from '../../hooks/usePlayerCount'
+import { usePlayerOrder } from '../../hooks/usePlayerOrder'
 import { judgeHighLow, type HighLowVote } from '../../lib/gameLogic'
 import { playerLabel, playerListLabel } from '../../lib/members'
 import { sound } from '../../lib/sound'
@@ -22,6 +23,7 @@ const SETTLED_WAIT_MS = 1000
 export default function HighLowGame() {
   const [playerCount] = usePlayerCount()
   const [memberNames] = useMemberNames()
+  const order = usePlayerOrder(playerCount)
   const [base, setBase] = useState(randomBase)
   const [votes, setVotes] = useState<HighLowVote[]>([])
   const [next, setNext] = useState<number | null>(null)
@@ -66,7 +68,7 @@ export default function HighLowGame() {
   const result = next === null ? null : judgeHighLow(base, next, votes)
   const highCount = votes.filter((vote) => vote === 'high').length
   const drinkerPlayers = result
-    ? votes.flatMap((vote, i) => result.kind === 'same' || vote !== result.correct ? [i + 1] : [])
+    ? votes.flatMap((vote, i) => result.kind === 'same' || vote !== result.correct ? [order[i]] : [])
     : []
 
   const reveal = () => {
@@ -128,7 +130,7 @@ export default function HighLowGame() {
       ) : readyToReveal ? (
         <p className="turn-label">全員の予想がそろった</p>
       ) : <>
-        <p className="turn-label"><b>{playerLabel(memberNames, votes.length + 1)}</b>の予想</p>
+        <p className="turn-label"><b>{playerLabel(memberNames, order[votes.length])}</b>の予想</p>
         <div className="vote-buttons">
           <button type="button" className="vote-button vote-cyan" onClick={() => { sound.vote(); setVotes((v) => [...v, 'high']) }}>
             <span className="vote-sub">HIGH</span>▲ 高い
