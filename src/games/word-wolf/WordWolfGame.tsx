@@ -11,7 +11,9 @@ import { playerLabel, playerListLabel } from '../../lib/members'
 import { sound } from '../../lib/sound'
 import { drawWordWolfTable, type WordWolfTable } from './topics'
 
-const DISCUSS_SECONDS = 180
+// Discussion time scales with player count: 3 players = 60s,
+// +20s per extra player, capped at 180s.
+const discussSecondsFor = (count: number) => Math.min(60 + (count - 3) * 20, 180)
 // Announcement (ウルフは○○！) plays before the result details;
 // the drinker popup follows the details by the shared 1.5s.
 const ANNOUNCE_MS = 1900
@@ -45,7 +47,7 @@ export default function WordWolfGame() {
   const [phase, setPhase] = useState<Phase>('handover')
   const [dealIndex, setDealIndex] = useState(0)
   const [votes, setVotes] = useState<number[]>([])
-  const [secondsLeft, setSecondsLeft] = useState(DISCUSS_SECONDS)
+  const [secondsLeft, setSecondsLeft] = useState(() => discussSecondsFor(playerCount))
   const [timerRunning, setTimerRunning] = useState(false)
   const [round, setRound] = useState(1)
   const { showPopup, schedulePopup, hidePopup } = useDelayedPopup()
@@ -70,11 +72,11 @@ export default function WordWolfGame() {
     setPhase('handover')
     setDealIndex(0)
     setVotes([])
-    setSecondsLeft(DISCUSS_SECONDS)
+    setSecondsLeft(discussSecondsFor(playerCount))
     setTimerRunning(false)
     setRound(nextRound)
     hidePopup()
-  }, [order, hidePopup])
+  }, [order, hidePopup, playerCount])
 
   const resetAll = useCallback(() => startRound(1, true), [startRound])
   const nextRound = useCallback(() => startRound(round + 1, false), [startRound, round])
@@ -104,7 +106,7 @@ export default function WordWolfGame() {
     sound.decide()
     if (isLastDeal) {
       setPhase('discuss')
-      setSecondsLeft(DISCUSS_SECONDS)
+      setSecondsLeft(discussSecondsFor(playerCount))
       setTimerRunning(false)
     } else {
       setDealIndex((value) => value + 1)
@@ -169,7 +171,7 @@ export default function WordWolfGame() {
           <button type="button" className="button button-primary" onClick={() => { sound.decide(); setTimerRunning((value) => !value) }} disabled={secondsLeft === 0}>
             {timerRunning ? 'ストップ' : 'スタート'}
           </button>
-          <button type="button" className="button button-quiet" onClick={() => { sound.cursor(); setTimerRunning(false); setSecondsLeft(DISCUSS_SECONDS) }}>
+          <button type="button" className="button button-quiet" onClick={() => { sound.cursor(); setTimerRunning(false); setSecondsLeft(discussSecondsFor(playerCount)) }}>
             リセット
           </button>
         </div>
