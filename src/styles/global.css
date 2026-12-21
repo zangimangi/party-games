@@ -346,11 +346,10 @@ h1, h2, p { margin: 0; }
   .stepper-value { min-width: 54px; }
   .stepper-button { width: 40px; }
   .game-controls { gap: 8px; }
-  .game-title { white-space: nowrap; font-size: clamp(13px, 4vw, 18px); }
+  .game-title { white-space: nowrap; font-size: clamp(13px, 3.8vw, 18px); }
   .actions-row .button { padding-left: 10px; padding-right: 10px; font-size: 19px; }
   .player-count-label { font-size: 14px; }
   .game-icon { width: 40px; height: 40px; font-size: 14px; }
-  .game-title { font-size: 18px; }
   .stage { padding: 26px 16px; }
   .button-primary { font-size: 20px; }
 }
