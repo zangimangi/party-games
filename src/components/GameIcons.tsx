@@ -123,6 +123,28 @@ function ItoIcon() {
   )
 }
 
+function WordWolfIcon() {
+  // Pixel wolf face with a speech bubble.
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <polygon points="30,20 30,30 38,30" fill={WHITE} stroke={INK} strokeWidth="2.5" />
+      <rect x="24" y="3" width="21" height="19" fill={WHITE} stroke={INK} strokeWidth="2.5" />
+      <rect x="29" y="9" width="4" height="4" fill={DARK} />
+      <rect x="37" y="9" width="4" height="4" fill={DARK} />
+      <polygon points="6,16 10,4 18,10" fill="#8a93a6" stroke={INK} strokeWidth="2.5" />
+      <polygon points="30,16 26,4 18,10" fill="#8a93a6" stroke={INK} strokeWidth="2.5" />
+      <polygon points="6,16 30,16 28,34 24,42 12,42 8,34" fill="#aab3c5" stroke={INK} strokeWidth="2.5" />
+      <polygon points="12,30 24,30 24,42 12,42" fill={WHITE} />
+      <polygon points="24,30 28,34 24,42" fill={WHITE} />
+      <rect x="15" y="19" width="5" height="6" fill={DARK} />
+      <rect x="24" y="19" width="5" height="6" fill={DARK} />
+      <polygon points="18,31 24,31 21,36" fill={DARK} />
+      <rect x="19" y="38" width="2.5" height="3" fill={DARK} />
+      <rect x="23" y="38" width="2.5" height="3" fill={DARK} />
+    </svg>
+  )
+}
+
 const ICONS: Record<string, () => ReactElement> = {
   roulette: RouletteIcon,
   dice: DiceIcon,
@@ -132,6 +154,7 @@ const ICONS: Record<string, () => ReactElement> = {
   betrayal: BetrayalIcon,
   sanrentan: SanrentanIcon,
   ito: ItoIcon,
+  'word-wolf': WordWolfIcon,
 }
 
 export default function GameIcon({ id }: { id: string }) {

@@ -334,3 +334,40 @@
   .ito-card-mark { font-size: 62px; }
   .ito-number { min-height: 132px; }
 }
+
+/* Word Wolf: secret word, discussion timer, wolf announcement. */
+.wordwolf-card { background: var(--pink); }
+.wordwolf-word {
+  margin: 26px 0 10px;
+  font-size: clamp(38px, 11.5vw, 58px);
+  line-height: 1.25;
+  color: var(--gold);
+  text-shadow: 4px 4px 0 var(--ink);
+  overflow-wrap: anywhere;
+  animation: number-pop .5s steps(1) both;
+}
+.timer-display {
+  font-family: var(--pixel);
+  font-size: clamp(52px, 16vw, 76px);
+  line-height: 1.2;
+  color: #fff;
+  text-shadow: 5px 5px 0 var(--ink);
+  margin: 18px 0 6px;
+}
+.timer-display.is-done { color: var(--gold); }
+.timer-buttons { display: flex; gap: 14px; justify-content: center; margin-top: 10px; }
+.wordwolf-vote { margin-left: auto; margin-right: auto; }
+.wordwolf-announce {
+  margin: 34px 0 26px;
+  font-size: clamp(38px, 11.5vw, 58px);
+  line-height: 1.35;
+  color: var(--pink);
+  text-shadow: 4px 4px 0 var(--ink), 8px 8px 0 rgba(0, 0, 0, .35);
+  overflow-wrap: anywhere;
+  animation: announce-pop 1.9s steps(1) both;
+}
+.wordwolf-tally-word { font-size: 24px; }
+@media (prefers-reduced-motion: reduce) {
+  .wordwolf-word { animation: none; }
+  .wordwolf-announce { animation: none; }
+}

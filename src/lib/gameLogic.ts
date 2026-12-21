@@ -175,6 +175,46 @@ export function drawItoNumbers(count: number, random: () => number = Math.random
   return pool.slice(0, Math.max(0, Math.min(100, count)))
 }
 
+/**
+ * Word Wolf: pick two different words from one table of 8 close words.
+ * Returns [majorityWord, wolfWord].
+ */
+export function pickWordWolfWords(words: string[], random: () => number = Math.random): [string, string] {
+  const first = Math.floor(random() * words.length)
+  let second = Math.floor(random() * (words.length - 1))
+  if (second >= first) second += 1
+  return [words[first], words[second]]
+}
+
+export type WordWolfResult = {
+  /** Votes received per player number. */
+  counts: Map<number, number>
+  /** Players with the most votes (all of them on a tie). */
+  topGetters: number[]
+  topCount: number
+  /** True when the wolf is among the top getters. */
+  wolfCaught: boolean
+  /** Wolf alone when caught; otherwise every citizen (all but the wolf). */
+  drinkers: number[]
+}
+
+/**
+ * Word Wolf judgement. `players` holds 1-based player numbers in turn
+ * order, `votes` aligns with it and holds the player number each voter
+ * picked. If the most-voted player is the wolf, the wolf drinks. If a
+ * citizen was voted out instead, every citizen drinks and the wolf
+ * stays safe.
+ */
+export function judgeWordWolf(players: number[], votes: number[], wolf: number): WordWolfResult {
+  const counts = new Map<number, number>()
+  for (const target of votes) counts.set(target, (counts.get(target) ?? 0) + 1)
+  const topCount = players.reduce((max, player) => Math.max(max, counts.get(player) ?? 0), 0)
+  const topGetters = players.filter((player) => (counts.get(player) ?? 0) === topCount && topCount > 0)
+  const wolfCaught = topGetters.includes(wolf)
+  const drinkers = wolfCaught ? [wolf] : players.filter((player) => player !== wolf)
+  return { counts, topGetters, topCount, wolfCaught, drinkers }
+}
+
 export function pickHiraganaPrompt(random: () => number = Math.random): { hiragana: string; length: number } {
   return {
     hiragana: HIRAGANA[Math.floor(random() * HIRAGANA.length)],

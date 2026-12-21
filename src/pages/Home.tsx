@@ -14,6 +14,7 @@ const games = [
   { id: 'betrayal', title: '裏切りゲーム', minPlayers: 3 },
   { id: 'sanrentan', title: 'サンレンタン', minPlayers: 2 },
   { id: 'ito', title: 'ITO', minPlayers: 3 },
+  { id: 'word-wolf', title: 'ワードウルフ', minPlayers: 3 },
 ]
 
 export default function Home({ onOpenGame }: Props) {
@@ -25,7 +26,7 @@ export default function Home({ onOpenGame }: Props) {
         <div>
           <div className="sign">飲み<em>ゲー！</em></div>
         </div>
-        <div className="home-top-right"><div className="credit">CREDIT <b>08</b><br />INSERT COIN</div><SoundToggle /></div>
+        <div className="home-top-right"><div className="credit">CREDIT <b>09</b><br />INSERT COIN</div><SoundToggle /></div>
       </header>
       <div className="home-setting-row">
         <span className="player-display">PLAYER <b>{playerCount}</b></span>
