@@ -2,6 +2,7 @@ import GameIcon from '../components/GameIcons'
 import SoundToggle from '../components/SoundToggle'
 import { sound } from '../lib/sound'
 import { usePlayerCount } from '../hooks/usePlayerCount'
+import { APP_VERSION } from '../lib/version'
 
 type Props = { onOpenGame: (game: string) => void }
 
@@ -49,6 +50,7 @@ export default function Home({ onOpenGame }: Props) {
           </button>
         ))}
       </nav>
+      <div className="home-version">v{APP_VERSION}</div>
     </main>
   </>
 }

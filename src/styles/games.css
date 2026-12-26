@@ -442,6 +442,15 @@
 }
 .nanimon-claim-button:active { transform: translate(2px, 2px); }
 .nanimon-claim-button.is-none { grid-column: 1 / -1; background: rgba(0, 0, 0, .4); font-size: 16px; }
+/* Undo button: its label carries a player name (up to 10 chars) and a card
+   count, so it must never inherit the nowrap meant for short quiet buttons.
+   Keep it inside the stage and let the label wrap instead of overflowing. */
+.button-quiet.nanimon-undo-button {
+  width: 100%; max-width: 100%; min-width: 0;
+  white-space: normal; overflow-wrap: anywhere;
+  line-height: 1.5; height: auto;
+}
+.nanimon-claim-button { min-width: 0; max-width: 100%; white-space: normal; }
 @media (max-width: 420px) {
   .nanimon-deck { width: 156px; height: 156px; }
   .nanimon-deck-mark { font-size: 68px; }

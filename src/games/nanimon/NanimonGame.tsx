@@ -193,7 +193,7 @@ export default function NanimonGame() {
             <div className="tap-hint is-visible" aria-hidden="true">TAP!</div>
             {lastClaim && (
               <div className="actions">
-                <button type="button" className="button button-quiet" onClick={undoClaim}>
+                <button type="button" className="button button-quiet nanimon-undo-button" onClick={undoClaim}>
                   さっきの振り分けをもどす（{playerLabel(memberNames, lastClaim.player)} −{lastClaim.amount}枚）
                 </button>
               </div>
