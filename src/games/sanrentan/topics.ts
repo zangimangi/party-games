@@ -33,9 +33,15 @@ export const sanrentanTopics: SanrentanTopic[] = [
  * Draw a topic that has not been used yet; resets the pool when exhausted.
  * `extraTopics` (user-created topics, held by reference in component state so
  * `used` identity checks keep working) join the built-in pool.
+ * `hiddenQuestions` holds built-in questions the user excluded on the manage
+ * page; those built-ins are left out of the pool. If excluding them (with no
+ * custom topics) would empty the pool entirely, the exclusions are ignored
+ * and the draw falls back to all built-ins.
  */
-export function drawSanrentanTopic(used: SanrentanTopic[], extraTopics: SanrentanTopic[] = []): { topic: SanrentanTopic; used: SanrentanTopic[] } {
-  const all = [...sanrentanTopics, ...extraTopics]
+export function drawSanrentanTopic(used: SanrentanTopic[], extraTopics: SanrentanTopic[] = [], hiddenQuestions: string[] = []): { topic: SanrentanTopic; used: SanrentanTopic[] } {
+  const visibleBuiltins = sanrentanTopics.filter((topic) => !hiddenQuestions.includes(topic.question))
+  let all = [...visibleBuiltins, ...extraTopics]
+  if (all.length === 0) all = [...sanrentanTopics]
   const pool = all.filter((topic) => !used.includes(topic))
   const candidates = pool.length > 0 ? pool : all
   const topic = candidates[Math.floor(Math.random() * candidates.length)]

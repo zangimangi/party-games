@@ -31,3 +31,29 @@ export function saveCustomTopics(topics: SanrentanTopic[]) {
     localStorage.setItem(CUSTOM_TOPICS_KEY, JSON.stringify(topics))
   } catch { /* storage may be unavailable */ }
 }
+
+// Built-in topics the user removed from the pool on the manage page.
+// Built-ins cannot be deleted, so their questions are recorded here and
+// they are excluded from the draw pool and the manage list until restored.
+export const HIDDEN_TOPICS_KEY = 'party-games-sanrentan-hidden-topics'
+
+/** Load hidden built-in questions; malformed data is ignored. */
+export function loadHiddenTopics(): string[] {
+  try {
+    const raw = localStorage.getItem(HIDDEN_TOPICS_KEY)
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    const questions = parsed.filter((entry): entry is string => typeof entry === 'string' && entry.trim() !== '')
+    return [...new Set(questions)]
+  } catch {
+    return []
+  }
+}
+
+/** Persist the hidden built-in question list (single write path for this key). */
+export function saveHiddenTopics(questions: string[]) {
+  try {
+    localStorage.setItem(HIDDEN_TOPICS_KEY, JSON.stringify(questions))
+  } catch { /* storage may be unavailable */ }
+}

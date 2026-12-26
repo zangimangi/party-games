@@ -9,13 +9,15 @@ import { usePlayerOrder } from '../../hooks/usePlayerOrder'
 import { SANRENTAN_LABELS, judgeSanrentanRound, type SanrentanGuess } from '../../lib/gameLogic'
 import { playerLabel, playerListLabel } from '../../lib/members'
 import { sound } from '../../lib/sound'
-import { loadCustomTopics, saveCustomTopics } from './customTopics'
-import { drawSanrentanTopic, type SanrentanTopic } from './topics'
+import { loadCustomTopics, loadHiddenTopics, saveCustomTopics, saveHiddenTopics } from './customTopics'
+import { drawSanrentanTopic, sanrentanTopics, type SanrentanTopic } from './topics'
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G']
 const ANNOUNCE_MS = 1900
 
-type Phase = 'answer' | 'handover' | 'guess' | 'announce' | 'result' | 'create'
+type Phase = 'answer' | 'handover' | 'guess' | 'announce' | 'result' | 'create' | 'manage'
+
+type PendingDelete = { kind: 'custom' | 'builtin'; topic: SanrentanTopic }
 
 /** Tap choices in rank order (1st, 2nd, 3rd); tapping a picked one removes it. */
 function RankPicker({ picks, onChange, choices }: {
@@ -59,9 +61,11 @@ export default function SanrentanGame() {
   // Custom topics are loaded once and held by reference, so the `used`
   // identity checks in drawSanrentanTopic stay consistent all session.
   const [customTopics, setCustomTopics] = useState<SanrentanTopic[]>(() => loadCustomTopics())
-  const [topicState, setTopicState] = useState(() => drawSanrentanTopic([], customTopics))
+  const [hiddenTopics, setHiddenTopics] = useState<string[]>(() => loadHiddenTopics())
+  const [topicState, setTopicState] = useState(() => drawSanrentanTopic([], customTopics, hiddenTopics))
   const topic = topicState.topic
   const [phase, setPhase] = useState<Phase>('answer')
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null)
   const [draftQuestion, setDraftQuestion] = useState('')
   const [draftChoices, setDraftChoices] = useState<string[]>(() => Array(7).fill(''))
   const [savedTopic, setSavedTopic] = useState<SanrentanTopic | null>(null)
@@ -83,17 +87,17 @@ export default function SanrentanGame() {
     clearTimers()
     hidePopup()
     setRound(nextRound)
-    if (!keepTopic) setTopicState((current) => drawSanrentanTopic(current.used, customTopics))
+    if (!keepTopic) setTopicState((current) => drawSanrentanTopic(current.used, customTopics, hiddenTopics))
     setAnswer([])
     setGuesses([])
     setPicks([])
     setPhase('answer')
-  }, [hidePopup, customTopics])
+  }, [hidePopup, customTopics, hiddenTopics])
 
   const resetAll = useCallback(() => {
-    setTopicState(drawSanrentanTopic([], customTopics))
+    setTopicState(drawSanrentanTopic([], customTopics, hiddenTopics))
     startRound(1, true)
-  }, [startRound, customTopics])
+  }, [startRound, customTopics, hiddenTopics])
 
   const trimmedChoices = draftChoices.map((choice) => choice.trim())
   const canSaveTopic = draftQuestion.trim() !== ''
@@ -112,22 +116,14 @@ export default function SanrentanGame() {
     setDraftChoices(Array(7).fill(''))
   }
 
-  const deleteCustomTopic = (target: SanrentanTopic) => {
-    sound.cursor()
-    const next = customTopics.filter((entry) => entry !== target)
-    setCustomTopics(next)
-    saveCustomTopics(next)
-    if (savedTopic === target) setSavedTopic(null)
-  }
-
-  const playWithSavedTopic = () => {
-    if (!savedTopic) return
+  /** Start the current round with a specific topic (round/questioner kept). */
+  const playWithTopic = (target: SanrentanTopic) => {
     sound.decide()
     clearTimers()
     hidePopup()
     setTopicState((current) => ({
-      topic: savedTopic,
-      used: current.used.includes(savedTopic) ? current.used : [...current.used, savedTopic],
+      topic: target,
+      used: current.used.includes(target) ? current.used : [...current.used, target],
     }))
     setAnswer([])
     setGuesses([])
@@ -135,6 +131,36 @@ export default function SanrentanGame() {
     setSavedTopic(null)
     setPhase('answer')
   }
+
+  const playWithSavedTopic = () => {
+    if (!savedTopic) return
+    playWithTopic(savedTopic)
+  }
+
+  const confirmDelete = () => {
+    if (!pendingDelete) return
+    sound.decide()
+    const { kind, topic: target } = pendingDelete
+    if (kind === 'custom') {
+      const next = customTopics.filter((entry) => entry !== target)
+      setCustomTopics(next)
+      saveCustomTopics(next)
+      if (savedTopic === target) setSavedTopic(null)
+    } else if (!hiddenTopics.includes(target.question)) {
+      const next = [...hiddenTopics, target.question]
+      setHiddenTopics(next)
+      saveHiddenTopics(next)
+    }
+    setPendingDelete(null)
+  }
+
+  const restoreBuiltins = () => {
+    sound.decide()
+    setHiddenTopics([])
+    saveHiddenTopics([])
+  }
+
+  const visibleBuiltins = sanrentanTopics.filter((entry) => !hiddenTopics.includes(entry.question))
 
   const cancelCreate = () => {
     sound.cursor()
@@ -176,7 +202,7 @@ export default function SanrentanGame() {
     <section className="stage" aria-live="polite">
       <div className="stage-status">
         <span>ROUND {String(round).padStart(2, '0')}</span>
-        <span>{phase === 'result' ? 'RESULT' : phase === 'announce' ? 'ANSWER' : phase === 'create' ? 'CREATE' : 'PICK'}</span>
+        <span>{phase === 'result' ? 'RESULT' : phase === 'announce' ? 'ANSWER' : phase === 'create' ? 'CREATE' : phase === 'manage' ? 'MANAGE' : 'PICK'}</span>
       </div>
       <p className="instruction">出題者の1〜3位を順番通り当てよう。サンレンタンのみ当たり。<br />当てられなかった人は飲む。1人でも当てたら出題者も飲む。</p>
       <div className="big-topic sanrentan-question">{topic.question}</div>
@@ -216,18 +242,46 @@ export default function SanrentanGame() {
             このお題で遊ぶ
           </button>
         </div>}
-        <div className="custom-topics">
-          <p className="turn-label">保存済みのお題（{customTopics.length}）</p>
+      </>}
+
+      {phase === 'manage' && <>
+        <p className="turn-label">お題を整理</p>
+        <div className="manage-topics">
+          <p className="manage-heading">自作のお題（{customTopics.length}）</p>
           {customTopics.length === 0
             ? <p className="player-list">まだありません</p>
             : customTopics.map((entry, index) => (
-              <div key={`${entry.question}-${index}`} className="custom-topic-row">
-                <span>{entry.question}</span>
-                <button type="button" className="button button-quiet custom-topic-delete" onClick={() => deleteCustomTopic(entry)}>
+              <div key={`custom-${entry.question}-${index}`} className="manage-topic-row">
+                <span className="manage-topic-question">{entry.question}</span>
+                <div className="manage-topic-buttons">
+                  <button type="button" className="button button-quiet manage-topic-button" onClick={() => playWithTopic(entry)}>
+                    選択
+                  </button>
+                  <button type="button" className="button button-quiet manage-topic-button" onClick={() => { sound.cursor(); setPendingDelete({ kind: 'custom', topic: entry }) }}>
+                    削除
+                  </button>
+                </div>
+              </div>
+            ))}
+          <p className="manage-heading">最初からのお題（{visibleBuiltins.length}）</p>
+          {visibleBuiltins.map((entry) => (
+            <div key={`builtin-${entry.question}`} className="manage-topic-row">
+              <span className="manage-topic-question">{entry.question}</span>
+              <div className="manage-topic-buttons">
+                <button type="button" className="button button-quiet manage-topic-button" onClick={() => playWithTopic(entry)}>
+                  選択
+                </button>
+                <button type="button" className="button button-quiet manage-topic-button" onClick={() => { sound.cursor(); setPendingDelete({ kind: 'builtin', topic: entry }) }}>
                   削除
                 </button>
               </div>
-            ))}
+            </div>
+          ))}
+          {hiddenTopics.length > 0 && (
+            <button type="button" className="button button-quiet manage-restore" onClick={restoreBuiltins}>
+              最初からのお題を全て復元
+            </button>
+          )}
         </div>
       </>}
 
@@ -282,6 +336,34 @@ export default function SanrentanGame() {
       </>}
     </section>
 
+    {pendingDelete && (
+      <div className="popup-overlay" onClick={() => setPendingDelete(null)} role="presentation">
+        <div
+          className="popup-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-label="削除の確認"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <div className="popup-heading">削除しますか</div>
+          <p className="popup-sub">『{pendingDelete.topic.question}』を削除しますか</p>
+          <button
+            type="button"
+            className="button button-primary popup-next"
+            onClick={confirmDelete}
+          >
+            削除する
+          </button>
+          <button
+            type="button"
+            className="button button-quiet popup-close"
+            onClick={() => { sound.cursor(); setPendingDelete(null) }}
+          >
+            キャンセル
+          </button>
+        </div>
+      </div>
+    )}
     {showPopup && judged && judged.drinkers.length > 0 && (
       <DrinkerPopup
         heading="飲むのは"
@@ -304,12 +386,20 @@ export default function SanrentanGame() {
             キャンセル
           </button>
         </div>
+      : phase === 'manage' ? <div className="actions">
+          <button type="button" className="button button-quiet" onClick={() => { sound.cursor(); setPhase('answer') }}>
+            もどる
+          </button>
+        </div>
       : phase === 'answer' ? <div className="actions">
           <button type="button" className="button button-primary" onClick={confirmAnswer} disabled={answer.length !== 3}>
             確定する
           </button>
           <button type="button" className="button button-quiet" onClick={() => { sound.cursor(); setPhase('create') }}>
             お題を作る
+          </button>
+          <button type="button" className="button button-quiet" onClick={() => { sound.cursor(); setPhase('manage') }}>
+            お題を整理
           </button>
         </div>
       : phase === 'handover' ? <div className="actions">
