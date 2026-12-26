@@ -37,6 +37,36 @@ body {
     linear-gradient(90deg, #05050a 0, #14142a 12%, var(--bg) 30%, var(--bg) 70%, #14142a 88%, #05050a 100%);
   background-attachment: fixed;
 }
+/* Update banner: fixed strip at the very top, shown until the user
+   updates. Height is fixed (52px + top safe-area) so the body offset
+   below always matches it exactly. */
+.update-banner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: calc(52px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) calc(12px + env(safe-area-inset-right, 0px)) 0 calc(12px + env(safe-area-inset-left, 0px));
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: linear-gradient(180deg, #ffd94a, var(--gold));
+  border-bottom: 4px solid var(--ink);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .35);
+  color: var(--ink);
+}
+.update-banner-text { font-size: 15px; letter-spacing: .04em; white-space: nowrap; }
+.update-banner-button {
+  flex: none;
+  min-height: 36px; padding: 4px 16px;
+  border: 3px solid var(--ink); border-radius: 999px;
+  background: var(--panel); color: var(--fg);
+  font-size: 15px; letter-spacing: .06em; white-space: nowrap;
+  box-shadow: inset 0 0 0 2px var(--panel-line), 3px 3px 0 var(--ink);
+}
+.update-banner-button:active { transform: translate(2px, 2px); box-shadow: inset 0 0 0 2px var(--panel-line), 1px 1px 0 var(--ink); }
+body.has-update-banner { padding-top: calc(52px + env(safe-area-inset-top, 0px)); }
+@media (max-width: 420px) {
+  .update-banner { gap: 8px; }
+  .update-banner-text { font-size: 14px; }
+  .update-banner-button { padding: 4px 12px; font-size: 14px; }
+}
+
 button, select { font: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 a { color: inherit; text-decoration: none; }

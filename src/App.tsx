@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import Home from './pages/Home'
 import DiceGame from './games/dice/DiceGame'
 import HighLowGame from './games/high-low/HighLowGame'
@@ -11,6 +11,7 @@ import ItoNumberGame from './games/ito-number/ItoNumberGame'
 import WordWolfGame from './games/word-wolf/WordWolfGame'
 import NanimonGame from './games/nanimon/NanimonGame'
 import Settings from './pages/Settings'
+import UpdateBanner from './components/UpdateBanner'
 import { unlockAudio } from './lib/sound'
 
 function readRoute() { return window.location.hash.replace(/^#\/?/, '') || 'home' }
@@ -30,16 +31,20 @@ export default function App() {
       window.removeEventListener('keydown', unlock)
     }
   }, [])
-  if (route === 'dice') return <DiceGame />
-  if (route === 'high-low') return <HighLowGame />
-  if (route === 'minority') return <MinorityGame />
-  if (route === 'roulette') return <RouletteGame />
-  if (route === 'hiragana-word') return <HiraganaWordGame />
-  if (route === 'betrayal') return <BetrayalGame />
-  if (route === 'sanrentan') return <SanrentanGame />
-  if (route === 'ito') return <ItoNumberGame />
-  if (route === 'word-wolf') return <WordWolfGame />
-  if (route === 'nanimon') return <NanimonGame />
-  if (route === 'settings') return <Settings />
-  return <Home onOpenGame={(game) => { window.location.hash = `/${game}` }} />
+  // The update check and banner live above every route (home, games,
+  // settings), so an update is announced wherever the app was opened.
+  let page: ReactNode
+  if (route === 'dice') page = <DiceGame />
+  else if (route === 'high-low') page = <HighLowGame />
+  else if (route === 'minority') page = <MinorityGame />
+  else if (route === 'roulette') page = <RouletteGame />
+  else if (route === 'hiragana-word') page = <HiraganaWordGame />
+  else if (route === 'betrayal') page = <BetrayalGame />
+  else if (route === 'sanrentan') page = <SanrentanGame />
+  else if (route === 'ito') page = <ItoNumberGame />
+  else if (route === 'word-wolf') page = <WordWolfGame />
+  else if (route === 'nanimon') page = <NanimonGame />
+  else if (route === 'settings') page = <Settings />
+  else page = <Home onOpenGame={(game) => { window.location.hash = `/${game}` }} />
+  return <><UpdateBanner />{page}</>
 }
