@@ -145,6 +145,23 @@ function WordWolfIcon() {
   )
 }
 
+function NanimonIcon() {
+  // Pixel ojisan face: bald head, round glasses, white mustache.
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="10" y="5" width="28" height="34" fill="#f0c8a0" stroke={INK} strokeWidth="2.5" />
+      <rect x="10" y="5" width="28" height="7" fill="#d8d8e0" stroke={INK} strokeWidth="2" />
+      <circle cx="17" cy="22" r="5.5" fill="none" stroke={INK} strokeWidth="2.5" />
+      <circle cx="31" cy="22" r="5.5" fill="none" stroke={INK} strokeWidth="2.5" />
+      <rect x="22.5" y="21" width="3" height="2" fill={INK} />
+      <rect x="18.5" y="20.5" width="3" height="3" fill={INK} />
+      <rect x="29.5" y="20.5" width="3" height="3" fill={INK} />
+      <path d="M16 31 Q24 27 32 31 Q30 36 24 35 Q18 36 16 31 Z" fill={WHITE} stroke={INK} strokeWidth="2" />
+      <rect x="14" y="39" width="20" height="5" fill={RED} stroke={INK} strokeWidth="2" />
+    </svg>
+  )
+}
+
 const ICONS: Record<string, () => ReactElement> = {
   roulette: RouletteIcon,
   dice: DiceIcon,
@@ -155,6 +172,7 @@ const ICONS: Record<string, () => ReactElement> = {
   sanrentan: SanrentanIcon,
   ito: ItoIcon,
   'word-wolf': WordWolfIcon,
+  nanimon: NanimonIcon,
 }
 
 export default function GameIcon({ id }: { id: string }) {

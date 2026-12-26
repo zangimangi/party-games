@@ -371,3 +371,79 @@
   .wordwolf-word { animation: none; }
   .wordwolf-announce { animation: none; }
 }
+
+/* Nanimon Nanja: ojisan photo cards, always-visible score bar, claim buttons. */
+.nanimon-status {
+  width: min(100%, 420px); margin: 0 auto 10px;
+  padding: 10px 12px;
+  border: 3px solid var(--ink); background: rgba(0, 0, 0, .32);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .14);
+}
+.nanimon-counts {
+  display: flex; gap: 18px; justify-content: center;
+  font-size: 16px; color: #dff3e6;
+}
+.nanimon-counts b { font-family: var(--pixel); font-size: 18px; color: var(--gold); font-weight: 400; }
+.nanimon-scores {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  margin-top: 8px;
+}
+.nanimon-score {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  padding: 4px 7px; min-width: 0;
+  background: rgba(0, 0, 0, .35); border: 2px solid rgba(255, 255, 255, .18);
+  color: #fff; font-size: 13px;
+}
+.nanimon-score-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nanimon-score-num { font-family: var(--pixel); font-size: 13px; color: var(--gold); }
+.nanimon-presets { display: flex; flex-direction: column; gap: 10px; width: min(100%, 360px); margin: 16px auto 0; }
+.nanimon-preset {
+  appearance: none; font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 10px 14px; text-align: left;
+  background: rgba(0, 0, 0, .32); color: #fff;
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .14);
+}
+.nanimon-preset.is-selected { border-color: var(--gold); background: rgba(0, 0, 0, .5); }
+.nanimon-preset-label { font-size: 20px; }
+.nanimon-preset-detail { font-size: 14px; color: #dff3e6; }
+.nanimon-deck {
+  appearance: none; font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  width: 180px; height: 180px; margin: 10px auto 2px;
+  background: var(--pink); border: 5px solid var(--ink);
+  box-shadow: inset -10px -10px 0 rgba(0, 0, 0, .22), inset 10px 10px 0 rgba(255, 255, 255, .3), 8px 8px 0 rgba(0, 0, 0, .45);
+  display: grid; place-items: center;
+}
+.nanimon-deck:active { transform: translate(3px, 3px); box-shadow: inset -10px -10px 0 rgba(0, 0, 0, .22), inset 10px 10px 0 rgba(255, 255, 255, .3), 5px 5px 0 rgba(0, 0, 0, .45); }
+.nanimon-deck-mark { font-family: var(--pixel); font-size: 84px; line-height: 1; color: #fff; text-shadow: 5px 5px 0 var(--ink); }
+.nanimon-deck-count { font-size: 17px; color: #fff; text-shadow: 2px 2px 0 var(--ink); }
+.nanimon-card {
+  display: block; width: min(72vw, 280px); height: auto; margin: 12px auto 4px;
+  border: 5px solid var(--ink);
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, .45);
+  animation: number-pop .45s steps(1) both;
+  background: #d8d8e0;
+}
+.nanimon-claim {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  width: min(100%, 380px); margin: 14px auto 0;
+}
+.nanimon-claim-button {
+  appearance: none; font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  min-height: 56px; padding: 8px 10px;
+  background: var(--cyan); color: #fff; font-size: 17px;
+  border: 4px solid var(--ink);
+  box-shadow: inset -5px -5px 0 rgba(0, 0, 0, .22), inset 5px 5px 0 rgba(255, 255, 255, .3), 4px 4px 0 rgba(0, 0, 0, .45);
+  overflow-wrap: anywhere; text-shadow: 1px 1px 0 rgba(0, 0, 0, .45);
+}
+.nanimon-claim-button:active { transform: translate(2px, 2px); }
+.nanimon-claim-button.is-none { grid-column: 1 / -1; background: rgba(0, 0, 0, .4); font-size: 16px; }
+@media (max-width: 420px) {
+  .nanimon-deck { width: 156px; height: 156px; }
+  .nanimon-deck-mark { font-size: 68px; }
+  .nanimon-scores { grid-template-columns: repeat(3, 1fr); }
+}
