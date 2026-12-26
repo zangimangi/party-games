@@ -9,12 +9,13 @@ import { usePlayerOrder } from '../../hooks/usePlayerOrder'
 import { SANRENTAN_LABELS, judgeSanrentanRound, type SanrentanGuess } from '../../lib/gameLogic'
 import { playerLabel, playerListLabel } from '../../lib/members'
 import { sound } from '../../lib/sound'
-import { drawSanrentanTopic } from './topics'
+import { loadCustomTopics, saveCustomTopics } from './customTopics'
+import { drawSanrentanTopic, type SanrentanTopic } from './topics'
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G']
 const ANNOUNCE_MS = 1900
 
-type Phase = 'answer' | 'handover' | 'guess' | 'announce' | 'result'
+type Phase = 'answer' | 'handover' | 'guess' | 'announce' | 'result' | 'create'
 
 /** Tap choices in rank order (1st, 2nd, 3rd); tapping a picked one removes it. */
 function RankPicker({ picks, onChange, choices }: {
@@ -55,9 +56,15 @@ export default function SanrentanGame() {
   const questioner = players[(round - 1) % playerCount]
   const guessers = players.filter((player) => player !== questioner)
 
-  const [topicState, setTopicState] = useState(() => drawSanrentanTopic([]))
+  // Custom topics are loaded once and held by reference, so the `used`
+  // identity checks in drawSanrentanTopic stay consistent all session.
+  const [customTopics, setCustomTopics] = useState<SanrentanTopic[]>(() => loadCustomTopics())
+  const [topicState, setTopicState] = useState(() => drawSanrentanTopic([], customTopics))
   const topic = topicState.topic
   const [phase, setPhase] = useState<Phase>('answer')
+  const [draftQuestion, setDraftQuestion] = useState('')
+  const [draftChoices, setDraftChoices] = useState<string[]>(() => Array(7).fill(''))
+  const [savedTopic, setSavedTopic] = useState<SanrentanTopic | null>(null)
   const [answer, setAnswer] = useState<number[]>([])
   const [guesses, setGuesses] = useState<SanrentanGuess[]>([])
   const [picks, setPicks] = useState<number[]>([])
@@ -76,17 +83,64 @@ export default function SanrentanGame() {
     clearTimers()
     hidePopup()
     setRound(nextRound)
-    if (!keepTopic) setTopicState((current) => drawSanrentanTopic(current.used))
+    if (!keepTopic) setTopicState((current) => drawSanrentanTopic(current.used, customTopics))
     setAnswer([])
     setGuesses([])
     setPicks([])
     setPhase('answer')
-  }, [hidePopup])
+  }, [hidePopup, customTopics])
 
   const resetAll = useCallback(() => {
-    setTopicState(drawSanrentanTopic([]))
+    setTopicState(drawSanrentanTopic([], customTopics))
     startRound(1, true)
-  }, [startRound])
+  }, [startRound, customTopics])
+
+  const trimmedChoices = draftChoices.map((choice) => choice.trim())
+  const canSaveTopic = draftQuestion.trim() !== ''
+    && trimmedChoices.every((choice) => choice !== '')
+    && new Set(trimmedChoices).size === 7
+
+  const saveTopic = () => {
+    if (!canSaveTopic) return
+    sound.decide()
+    const created: SanrentanTopic = { question: draftQuestion.trim(), choices: trimmedChoices }
+    const next = [...customTopics, created]
+    setCustomTopics(next)
+    saveCustomTopics(next)
+    setSavedTopic(created)
+    setDraftQuestion('')
+    setDraftChoices(Array(7).fill(''))
+  }
+
+  const deleteCustomTopic = (target: SanrentanTopic) => {
+    sound.cursor()
+    const next = customTopics.filter((entry) => entry !== target)
+    setCustomTopics(next)
+    saveCustomTopics(next)
+    if (savedTopic === target) setSavedTopic(null)
+  }
+
+  const playWithSavedTopic = () => {
+    if (!savedTopic) return
+    sound.decide()
+    clearTimers()
+    hidePopup()
+    setTopicState((current) => ({
+      topic: savedTopic,
+      used: current.used.includes(savedTopic) ? current.used : [...current.used, savedTopic],
+    }))
+    setAnswer([])
+    setGuesses([])
+    setPicks([])
+    setSavedTopic(null)
+    setPhase('answer')
+  }
+
+  const cancelCreate = () => {
+    sound.cursor()
+    setSavedTopic(null)
+    setPhase('answer')
+  }
 
   const confirmAnswer = () => {
     if (answer.length !== 3) return
@@ -122,15 +176,59 @@ export default function SanrentanGame() {
     <section className="stage" aria-live="polite">
       <div className="stage-status">
         <span>ROUND {String(round).padStart(2, '0')}</span>
-        <span>{phase === 'result' ? 'RESULT' : phase === 'announce' ? 'ANSWER' : 'PICK'}</span>
+        <span>{phase === 'result' ? 'RESULT' : phase === 'announce' ? 'ANSWER' : phase === 'create' ? 'CREATE' : 'PICK'}</span>
       </div>
-      <p className="instruction">出題者の1〜3位を当てよう。<br />当てられなかった人は飲む。1人でも当てたら出題者も飲む。</p>
+      <p className="instruction">出題者の1〜3位を順番通り当てよう。サンレンタンのみ当たり。<br />当てられなかった人は飲む。1人でも当てたら出題者も飲む。</p>
       <div className="big-topic sanrentan-question">{topic.question}</div>
       <p className="turn-label">出題者: <b>{playerLabel(memberNames, questioner)}</b></p>
 
       {phase === 'answer' && <>
         <p className="turn-label"><b>{playerLabel(memberNames, questioner)}</b>の番<br />自分の1位・2位・3位を順番にタップ</p>
         <RankPicker picks={answer} onChange={setAnswer} choices={topic.choices} />
+      </>}
+
+      {phase === 'create' && <>
+        <p className="turn-label">お題を作る</p>
+        <div className="topic-form">
+          <label className="topic-field">
+            <span>質問</span>
+            <input
+              type="text"
+              value={draftQuestion}
+              onChange={(event) => setDraftQuestion(event.target.value)}
+              placeholder="例: 一番好きなのは？"
+            />
+          </label>
+          {draftChoices.map((choice, index) => (
+            <label key={index} className="topic-field">
+              <span>{LETTERS[index]}</span>
+              <input
+                type="text"
+                value={choice}
+                onChange={(event) => setDraftChoices((current) => current.map((entry, i) => (i === index ? event.target.value : entry)))}
+              />
+            </label>
+          ))}
+        </div>
+        {savedTopic && <div className="topic-saved">
+          <p className="player-list">保存しました: {savedTopic.question}</p>
+          <button type="button" className="button button-primary" onClick={playWithSavedTopic}>
+            このお題で遊ぶ
+          </button>
+        </div>}
+        <div className="custom-topics">
+          <p className="turn-label">保存済みのお題（{customTopics.length}）</p>
+          {customTopics.length === 0
+            ? <p className="player-list">まだありません</p>
+            : customTopics.map((entry, index) => (
+              <div key={`${entry.question}-${index}`} className="custom-topic-row">
+                <span>{entry.question}</span>
+                <button type="button" className="button button-quiet custom-topic-delete" onClick={() => deleteCustomTopic(entry)}>
+                  削除
+                </button>
+              </div>
+            ))}
+        </div>
       </>}
 
       {phase === 'handover' && currentGuesser !== undefined && <>
@@ -170,7 +268,7 @@ export default function SanrentanGame() {
             return (
               <p key={result.player} className="player-list">
                 <b>{playerLabel(memberNames, result.player)}</b>: {guess ? guess.picks.map((pick) => topic.choices[pick]).join(' → ') : ''}
-                {' '}→ <strong className={result.kind ? 'hit-label' : 'miss-label'}>{result.kind ? SANRENTAN_LABELS[result.kind] : '外れ'}</strong>
+                {' '}→ <strong className={result.kind === 'sanrentan' ? 'hit-label' : 'miss-label'}>{result.kind ? SANRENTAN_LABELS[result.kind] : '外れ'}</strong>
               </p>
             )
           })}
@@ -198,9 +296,20 @@ export default function SanrentanGame() {
     )}
     {phase === 'result'
       ? <ResetButtonOnGame onClick={nextRound} />
+      : phase === 'create' ? <div className="actions">
+          <button type="button" className="button button-primary" onClick={saveTopic} disabled={!canSaveTopic}>
+            保存する
+          </button>
+          <button type="button" className="button button-quiet" onClick={cancelCreate}>
+            キャンセル
+          </button>
+        </div>
       : phase === 'answer' ? <div className="actions">
           <button type="button" className="button button-primary" onClick={confirmAnswer} disabled={answer.length !== 3}>
             確定する
+          </button>
+          <button type="button" className="button button-quiet" onClick={() => { sound.cursor(); setPhase('create') }}>
+            お題を作る
           </button>
         </div>
       : phase === 'handover' ? <div className="actions">

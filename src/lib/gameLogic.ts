@@ -131,9 +131,9 @@ export function judgeSanrentan(answer: number[], guess: number[]): SanrentanKind
 export type SanrentanGuess = { player: number; picks: number[] }
 export type SanrentanRoundResult = {
   results: { player: number; kind: SanrentanKind | null }[]
-  /** True when at least one guesser hit any kind. */
+  /** True only when at least one guesser scored a full sanrentan. */
   anyHit: boolean
-  /** Guessers who missed, plus the questioner when anyone hit. */
+  /** Guessers who did not score sanrentan, plus the questioner when anyone did. */
   drinkers: number[]
 }
 
@@ -144,8 +144,10 @@ export type SanrentanRoundResult = {
  */
 export function judgeSanrentanRound(answer: number[], guesses: SanrentanGuess[], questioner: number): SanrentanRoundResult {
   const results = guesses.map((guess) => ({ player: guess.player, kind: judgeSanrentan(answer, guess.picks) }))
-  const anyHit = results.some((result) => result.kind !== null)
-  const drinkers = results.filter((result) => result.kind === null).map((result) => result.player)
+  // Only a full sanrentan (1st-2nd-3rd in exact order) counts as a hit;
+  // sanrenpuku / nirentan / pukpuku / tan are shown as kinds but are misses.
+  const anyHit = results.some((result) => result.kind === 'sanrentan')
+  const drinkers = results.filter((result) => result.kind !== 'sanrentan').map((result) => result.player)
   if (anyHit) drinkers.push(questioner)
   return { results, anyHit, drinkers }
 }

@@ -29,10 +29,15 @@ export const sanrentanTopics: SanrentanTopic[] = [
   { question: '朝食の主役にしたいのは？', choices: ['焼き魚', '目玉焼き', '納豆', 'トースト', 'フルーツ', 'ヨーグルト', '味噌汁'] },
 ]
 
-/** Draw a topic that has not been used yet; resets the pool when exhausted. */
-export function drawSanrentanTopic(used: SanrentanTopic[]): { topic: SanrentanTopic; used: SanrentanTopic[] } {
-  const pool = sanrentanTopics.filter((topic) => !used.includes(topic))
-  const candidates = pool.length > 0 ? pool : sanrentanTopics
+/**
+ * Draw a topic that has not been used yet; resets the pool when exhausted.
+ * `extraTopics` (user-created topics, held by reference in component state so
+ * `used` identity checks keep working) join the built-in pool.
+ */
+export function drawSanrentanTopic(used: SanrentanTopic[], extraTopics: SanrentanTopic[] = []): { topic: SanrentanTopic; used: SanrentanTopic[] } {
+  const all = [...sanrentanTopics, ...extraTopics]
+  const pool = all.filter((topic) => !used.includes(topic))
+  const candidates = pool.length > 0 ? pool : all
   const topic = candidates[Math.floor(Math.random() * candidates.length)]
   return { topic, used: pool.length > 0 ? [...used, topic] : [topic] }
 }

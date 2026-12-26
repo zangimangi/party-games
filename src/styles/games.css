@@ -265,6 +265,23 @@
 .sanrentan-results .player-list { margin-top: 6px; text-align: left; overflow-wrap: anywhere; }
 .hit-label { color: var(--gold); }
 .miss-label { color: var(--pink); }
+/* Sanrentan: custom topic creation form and saved topic list */
+.topic-form { display: flex; flex-direction: column; gap: 8px; width: min(100%, 360px); margin-top: 14px; }
+.topic-field { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.topic-field > span { flex: none; width: 30px; text-align: center; font-size: 13px; color: var(--muted); }
+.topic-field input {
+  flex: 1; min-width: 0; min-height: 44px; padding: 8px 10px;
+  border: 3px solid var(--ink); background: rgba(0, 0, 0, .4); color: #fff;
+  font: inherit; font-size: 16px;
+  box-shadow: inset 0 0 0 2px var(--panel-line);
+}
+.topic-field input::placeholder { color: #5a6690; }
+.topic-field input:focus { outline: 3px solid var(--gold); outline-offset: 0; }
+.topic-saved { display: flex; flex-direction: column; gap: 8px; width: min(100%, 360px); margin-top: 14px; }
+.custom-topics { width: min(100%, 360px); margin-top: 18px; }
+.custom-topic-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.custom-topic-row > span { flex: 1; min-width: 0; text-align: left; font-size: 15px; overflow-wrap: anywhere; }
+.custom-topic-delete { flex: none; min-height: 40px; padding: 6px 10px; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) {
   .sanrentan-answer-row { animation: none; }
 }

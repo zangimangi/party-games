@@ -4,4 +4,4 @@
 // When the version changes, update BOTH files together and push them in
 // the same push, otherwise every visitor is shown the update banner (or a
 // real update is never announced).
-export const APP_VERSION = '2.0.1'
+export const APP_VERSION = '2.1.0'
