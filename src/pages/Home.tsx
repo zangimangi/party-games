@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import GameIcon from '../components/GameIcons'
 import SoundToggle from '../components/SoundToggle'
 import { sound } from '../lib/sound'
@@ -21,6 +22,8 @@ const games = [
 
 export default function Home({ onOpenGame }: Props) {
   const [playerCount] = usePlayerCount()
+  const [tab, setTab] = useState<2 | 3>(2)
+  const visibleGames = games.filter((game) => game.minPlayers === tab)
   return <>
     <div className="bulbs" aria-hidden="true" />
     <main className="home-page">
@@ -38,8 +41,22 @@ export default function Home({ onOpenGame }: Props) {
       </div>
       <div className="press-start">PRESS START <span className="blink">▼</span></div>
       <div className="select-label">SELECT GAME</div>
+      <div className="game-tabs" role="tablist" aria-label="最低人数で切り替え">
+        {([2, 3] as const).map((min) => (
+          <button
+            key={min}
+            type="button"
+            role="tab"
+            aria-selected={tab === min}
+            className={tab === min ? 'game-tab game-tab-active' : 'game-tab'}
+            onClick={() => { sound.cursor(); setTab(min) }}
+          >
+            {min}人〜
+          </button>
+        ))}
+      </div>
       <nav className="game-list" aria-label="ゲーム一覧">
-        {games.map((game) => (
+        {visibleGames.map((game) => (
           <button key={game.id} type="button" className="game-row" onClick={() => { sound.decide(); onOpenGame(game.id) }}>
             <span className="game-cursor" aria-hidden="true">▶</span>
             <span className="game-meta">
