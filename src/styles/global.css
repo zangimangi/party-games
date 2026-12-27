@@ -26,6 +26,8 @@
 }
 
 * { box-sizing: border-box; border-radius: 0; }
+/* ダブルタップズーム無効化（ズームはピンチのみ） */
+html,body,button,a,input,select,textarea,label,[role="button"] { touch-action: manipulation; }
 body {
   margin: 0;
   padding-left: env(safe-area-inset-left, 0px);
